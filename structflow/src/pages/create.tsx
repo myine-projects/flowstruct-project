@@ -1,8 +1,9 @@
-import { useForm, useFieldArray } from 'react-hook-form';
-import { PDFDownloadLink } from '@react-pdf/renderer';
+import { useForm, useFieldArray, useWatch } from 'react-hook-form';
+import { pdf } from '@react-pdf/renderer';
 import SpeechPDF from '../components/SpeechPDF';
-import { Key, useState } from 'react';
-import { data } from 'autoprefixer';
+import { useState, useEffect  } from 'react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+// import { data } from 'autoprefixer';
 
 type FormValues = {
   title: string;
@@ -18,16 +19,29 @@ type FormValues = {
   conclusion: string;
 };
 
+const STORAGE_KEY = 'speech-form-data';
+
 export default function Create() {
+  const getSavedData = () => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {
+        development: [{ topicTitle: '', topicIntroduction: "", scripture: '', quote: '', experience: '', conclusion: '' }],
+      };
+    }
+    return {
+      development: [{ topicTitle: '', topicIntroduction: "", scripture: '', quote: '', experience: '', conclusion: '' }],
+    };
+  };
+  
   const {
     register,
     control,
     handleSubmit,
-    formState: { errors },
+    reset,
+    formState: { errors, isDirty },
   } = useForm<FormValues>({
-    defaultValues: {
-      development: [{ topicTitle: '', scripture: '', quote: '', experience: '', conclusion: '' }],
-    },
+    defaultValues: getSavedData()
   });
 
   const { fields, append, remove } = useFieldArray({
@@ -36,21 +50,112 @@ export default function Create() {
   });
 
   const [showRemoveAlert, setShowRemoveAlert] = useState<number | null>(null);
+  const [showDownloadAlert, setShowDownloadAlert] = useState(false);
+
+  const formData = useWatch({
+    control
+  });
+
+
+  useEffect(() => {
+    if (isDirty) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+    }
+  }, [formData, isDirty]);
+
+  // Apenas o alerta do sistema para beforeunload
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    localStorage.removeItem(STORAGE_KEY)
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
+
+  const handleNewSpeech = () => {
+    reset({
+      title: '',
+      introduction: '',
+      development: [{ topicTitle: '', topicIntroduction: '', scripture: '', quote: '', experience: '', conclusion: '' }],
+      conclusion: ''
+    });
+    localStorage.removeItem(STORAGE_KEY);
+    setShowDownloadAlert(false);
+  };
 
   const onSubmit = (data: FormValues) => {
-    console.log(data); // Aqui você pode enviar os dados para o Supabase ou gerar o PDF
+    console.log(data);
   };
 
   const handleRemoveTopic = (index: number) => {
-    setShowRemoveAlert(null); // Fecha o alerta
-    remove(index); // Remove o tópico
+    setShowRemoveAlert(null);
+    remove(index);
   };
+
+  const PDFDownloadButton = ({ formData }: { formData: any}) => {
+    const [isClient, setIsClient] = useState(false);
   
+    useEffect(() => {
+      setIsClient(true);
+    }, []);
   
+    const handleDownload = async () => {
+      const blob = await pdf(<SpeechPDF data={formData} />).toBlob();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'discurso.pdf';
+      link.click();
+      setShowDownloadAlert(true);
+    };
+  
+
+    if (!isClient) return null;
+  
+    return (
+      <button
+      type="button"
+      onClick={handleDownload}
+      className="bg-green-500 text-white px-6 py-3 rounded hover:bg-green-600"
+    >
+      Baixar Discurso
+    </button>
+    );
+  };
+
   return (
     <div className="container mx-auto p-4">
       <h1 className="text-[24px] text-center font-bold mb-6">Criar meu discurso</h1>
-      
+
+      {/* Alerta de download como pop-up */}
+      <AlertDialog open={showDownloadAlert} onOpenChange={setShowDownloadAlert}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Download Concluído!</AlertDialogTitle>
+            <AlertDialogDescription>
+              Seu discurso foi baixado com sucesso. O que você deseja fazer agora?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex gap-4">
+            <AlertDialogCancel 
+              onClick={() => setShowDownloadAlert(false)}
+              className="bg-gray-500 text-white hover:bg-gray-600"
+            >
+              Continuar Editando
+            </AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleNewSpeech}
+              className="bg-blue-500 hover:bg-blue-600"
+            >
+              Criar Novo Discurso
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Título */}
         <div className="card">
@@ -224,15 +329,9 @@ export default function Create() {
         </div>
 
         {/* Botão de Enviar */}
-        <button type="submit" className="bg-green-500 text-white px-6 py-3 rounded hover:bg-green-600">
+      
           {/* Link para Download do PDF */}
-          <PDFDownloadLink 
-        document={<SpeechPDF data={data} />} 
-        fileName="discurso.pdf"
-      >
-        {({ loading }) => (loading ? 'Carregando...' : 'Baixar Discurso')}
-      </PDFDownloadLink>  
-        </button>
+          <PDFDownloadButton formData={formData} />
       </form>
 
       

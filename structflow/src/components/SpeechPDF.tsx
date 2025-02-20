@@ -54,26 +54,28 @@ const SpeechPDF = ({ data }: { data: any }) => (
       {/* Cabeçalho com logo */}
       <View style={styles.header}>
         <Image
-          src="/logo.png" // Certifique-se de ter o arquivo na pasta public
+          src="/FlowStruct.png" // Certifique-se de ter o arquivo na pasta public
           style={styles.logo}
         />
       </View>
 
       {/* Título centralizado */}
-      <Text style={styles.title}>{data.title}</Text>
+      <Text style={styles.title}>{data?.title || 'Título do Discurso'}</Text>
 
       {/* Introdução */}
-      <View style={styles.section}>
-        <Text style={styles.subtitle}>Introdução:</Text>
-        <Text style={styles.content}>{data.introduction}</Text>
-      </View>
+      {data?.introduction && (
+        <View style={styles.section}>
+          <Text style={styles.subtitle}>Introdução:</Text>
+          <Text style={styles.content}>{data.introduction}</Text>
+        </View>
+      )}
 
       {/* Desenvolvimento */}
-      {data.development.map((topic: any, index: number) => (
+      {data?.development?.map((topic: any, index: number) => (
         <View key={index} style={styles.section}>
           <View style={styles.divider} />
 
-          <Text style={styles.topicTitle}>{`${index + 1}. ${topic.topicTitle}`}</Text>
+          <Text style={styles.topicTitle}>{`${index + 1}. ${topic.topicTitle || 'Título do Tópico'}`}</Text>
           
           {topic.topicIntroduction && (
             <View style={styles.section}>
@@ -113,13 +115,16 @@ const SpeechPDF = ({ data }: { data: any }) => (
       ))}
 
       {/* Conclusão Final */}
-      <View style={styles.section}>
-        <View style={styles.divider} />
-        <Text style={styles.subtitle}>Conclusão com Bênção:</Text>
-        <Text style={styles.content}>{data.conclusion}</Text>
-      </View>
+      {data?.conclusion && (
+        <View style={styles.section}>
+          <View style={styles.divider} />
+          <Text style={styles.subtitle}>Conclusão com Bênção:</Text>
+          <Text style={styles.content}>{data.conclusion}</Text>
+        </View>
+      )}
     </Page>
   </Document>
 );
+
 
 export default SpeechPDF;
