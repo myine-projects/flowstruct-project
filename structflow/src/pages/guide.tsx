@@ -3,7 +3,7 @@ import Link from 'next/link';
 export default function Guide() {
   return (
     <div className="bg-gray-100 min-h-screen p-8" style={{ fontFamily: 'Arial, sans-serif' }}>
-      <div className="container mx-auto bg-white p-8 rounded-lg shadow-md">
+      <div className=" bg-white p-8 rounded-lg shadow-md">
         {/* Título Principal */}
         <h1 className="text-4xl font-bold text-blue-800 mb-6 text-center" style={{ fontSize: '18pt' }}>
           Guia Prático para Criar um Discurso Inspirador
@@ -12,10 +12,10 @@ export default function Guide() {
         {/* Introdução ao Guia */}
         <section className="mb-8">
           <p className="text-gray-700 leading-relaxed mb-4" style={{ fontSize: '14pt' }}>
-            Criar um discurso pode parecer desafiador, mas com uma estrutura clara e organizada, você pode transmitir sua mensagem de forma impactante e edificante. Este guia foi desenvolvido para ajudá-lo a preparar um discurso inspirador, com uma abordagem que combina organização, conteúdo relevante e espiritualidade.
+          Muitas vezes, discursos não atingem seu potencial máximo porque são desorganizados ou carecem de um fio condutor claro. Um discurso bem estruturado facilita a compreensão, potencializa sua capacidade de inspirar e fortalece sua conexão com a audiência.
           </p>
           <p className="text-gray-700 leading-relaxed" style={{ fontSize: '14pt' }}>
-            Siga os passos abaixo para criar um discurso que inspire e fortaleça sua audiência.
+          Quando um discurso segue uma estrutura lógica e bem definida, ele se torna mais envolvente e impactante. Além disso, ao fundamentar seu discurso em princípios espirituais e no testemunho pessoal, o orador pode fortalecer a fé daqueles que o ouvem. Este guia apresenta um método passo a passo para desenvolver um discurso eficaz, garantindo que sua mensagem seja clara, cativante e edificante.
           </p>
         </section>
 
@@ -25,17 +25,18 @@ export default function Guide() {
             1. Escolha um Título
           </h2>
           <p className="text-gray-700 leading-relaxed mb-4" style={{ fontSize: '12pt' }}>
-            O título é a porta de entrada do seu discurso. Ele deve ser claro, relevante e refletir o tema central que você deseja abordar.
+          O título é um dos primeiros elementos que chamam a atenção da audiência. Ele deve refletir a essência do discurso e despertar interesse imediato.
           </p>
           <div className="bg-gray-50 p-4 rounded-lg">
             <h3 className="text-lg font-semibold text-blue-700 mb-2">Dicas:</h3>
             <ul className="list-disc list-inside text-gray-700" style={{ fontSize: '12pt' }}>
-              <li>Escolha um título que seja fácil de entender e que capture a atenção.</li>
-              <li>Pode ser uma pergunta, uma escritura ou uma frase inspiradora.</li>   
+              <li>Um bom título desperta curiosidade e antecipa a mensagem central.</li>
+              <li>Escolha palavras que transmitam emoção e relevância.</li>  
+              <li>Sempre que possível, relacione o título com um princípio espiritual ou uma escritura.</li> 
             </ul>
             <h3 className="text-lg font-semibold text-blue-700 mt-4 mb-2">Exemplo:</h3>
             <p className="text-gray-700 italic leading-relaxed" style={{ fontSize: '12pt' }}>
-              "Como a oração pode transformar nossas vidas"
+              "Como a oração pode transformar nossas vidas?"
             </p>
           </div>
         </section>
@@ -46,18 +47,18 @@ export default function Guide() {
             2. Introdução
           </h2>
           <p className="text-gray-700 leading-relaxed mb-4" style={{ fontSize: '12pt' }}>
-            A introdução é o momento de apresentar o tema e preparar a audiência para o que será discutido.
+          Os primeiros minutos de um discurso são essenciais para estabelecer uma conexão com a audiência. Uma introdução envolvente define o tom da apresentação e mantém o público atento.
           </p>
           <div className="bg-gray-50 p-4 rounded-lg">
             <h3 className="text-lg font-semibold text-blue-700 mb-2">Estrutura sugerida:</h3>
             <ol className="list-decimal list-inside text-gray-700" style={{ fontSize: '12pt' }}>
-              <li>Saúde a audiência (ex.: <em>"Boa noite, irmãos e irmãs"</em>).</li>
-              <li>Apresente o tema e explique por que ele é importante.</li>
+              <li>Inclua uma escritura ou citação de um líder religioso para reforçar a importância do tema.</li>
+              <li>Apresente o tema com uma abordagem instigante, destacando seu impacto na vida cotidiana.</li>
               <li>Liste os tópicos que serão abordados.</li>
             </ol>
             <h3 className="text-lg font-semibold text-blue-700 mt-4 mb-2">Exemplo:</h3>
             <p className="text-gray-700 italic leading-relaxed" style={{ fontSize: '12pt' }}>
-              "Hoje gostaria de falar sobre como a oração pode transformar nossas vidas. Para isso, abordarei três pontos principais: primeiro, a oração como um meio de comunicação com Deus; segundo, como a oração nos traz paz e direção; e terceiro, como a oração fortalece nossa fé e nos aproxima do Salvador."
+              "As escrituras ensinam 'orai sem cessar' (1 Tessalonicenses 5:17), mostrando que a oração deve ser parte constante de nossa vida. Mas como podemos aplicar esse princípio de forma prática? A oração nos fortalece espiritualmente, traz paz em momentos de dificuldade e nos ajuda a sentir a orientação divina. Hoje, vamos refletir sobre esses aspectos e como torná-los parte essencial do nosso dia a dia."
             </p>
           </div>
         </section>
@@ -68,7 +69,7 @@ export default function Guide() {
     3. Desenvolvimento
   </h2>
   <p className="text-gray-700 leading-relaxed mb-4" style={{ fontSize: '12pt' }}>
-    O desenvolvimento é o coração do discurso, onde você explora cada tópico em detalhes. Divida essa seção em tópicos claros e bem-estruturados, utilizando escrituras, citações de líderes da Igreja e experiências pessoais.
+  O desenvolvimento é a parte central do discurso, onde os argumentos são construídos de forma lógica e progressiva. Para um discurso religioso, é essencial que cada ponto seja fundamentado nas escrituras e no testemunho pessoal.
   </p>
 
   {/* Dica de Tempo */}
@@ -78,9 +79,9 @@ export default function Guide() {
       A quantidade de tópicos depende do tempo disponível. Veja as sugestões:
     </p>
     <ul className="list-disc list-inside text-gray-700" style={{ fontSize: '12pt' }}>
-      <li><strong>5 minutos:</strong> 1 tópico bem desenvolvido.</li>
-      <li><strong>10 minutos:</strong> 2 tópicos bem desenvolvidos.</li>
-      <li><strong>15 minutos:</strong> 3 tópicos bem desenvolvidos.</li>
+      <li><strong>5 minutos:</strong> 1 tópico.</li>
+      <li><strong>10 minutos:</strong> 2-3 tópicos.</li>
+      <li><strong>15 minutos:</strong> 3-4 tópicos.</li>
     </ul>
   </div>
 
@@ -102,7 +103,7 @@ export default function Guide() {
         <li>Certifique-se de que ele reflita o conteúdo do tópico.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> *"A oração como comunicação com Deus"*.
+        <strong>Exemplo:</strong> "A oração fortalece nossa fé e nos aproxima de Deus".
       </p>
     </div>
 
@@ -110,7 +111,7 @@ export default function Guide() {
     <div className="mb-6">
       <h4 className="text-lg font-semibold text-black mb-2">📝 Introdução ao Tópico</h4>
       <p className="text-gray-700 leading-relaxed mb-2" style={{ fontSize: '12pt' }}>
-        <strong>Objetivo:</strong> Contextualizar o tópico e preparar a audiência para o que será discutido.
+        <strong>Objetivo:</strong> Introduza a ideia central de maneira clara e objetiva.
       </p>
       <p className="text-gray-700 leading-relaxed mb-2" style={{ fontSize: '12pt' }}>
         <strong>Como usar:</strong>
@@ -121,7 +122,7 @@ export default function Guide() {
         <li>Dê uma visão geral do que será abordado.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> *"Neste tópico, falaremos sobre como a oração nos permite nos comunicar diretamente com Deus. Veremos como essa conexão é essencial para nossa vida espiritual e como ela pode nos guiar em momentos de dificuldade."*
+        <strong>Exemplo:</strong> "Muitas vezes, buscamos fortalecer nossa fé, mas encontramos dificuldades para sentir uma conexão mais profunda com Deus. A oração tem um papel fundamental nesse processo, pois nos permite abrir nosso coração ao Senhor e sentir Sua presença em nossa vida diária."
       </p>
     </div>
 
@@ -140,7 +141,7 @@ export default function Guide() {
         <li>Mostre como ela se aplica ao tema do discurso.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> *"Em Doutrina e Convênios 65:4, lemos: 'Pois, na verdade, a voz do Senhor se dirige a todos os homens, e não há quem escape; e não há olho que não veja, nem ouvido que não ouça, nem coração que não seja penetrado.' Isso nos ensina que a oração é um meio direto de comunicação com Deus, que está sempre pronto para nos ouvir."*
+        <strong>Exemplo:</strong> "Chegai-vos a Deus, e ele se chegará a vós" (Tiago 4:8). Essa escritura nos ensina que, ao buscarmos a Deus por meio da oração e da fé, Ele se aproxima de nós e nos fortalece em nossa jornada aqui na mortalidade."
       </p>
     </div>
 
@@ -158,7 +159,7 @@ export default function Guide() {
         <li>Explique como essa citação se relaciona com o tema.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> *"O Presidente Russell M. Nelson ensinou: 'A oração é o passaporte para a paz espiritual. É a chave que abre a porta à revelação e ao conhecimento.' Isso reforça a ideia de que a oração não apenas nos conecta a Deus, mas também nos traz clareza e paz em meio às dificuldades."*
+        <strong>Exemplo:</strong> "O Presidente Russell M. Nelson ensinou: 'A oração é o passaporte para a paz espiritual. É a chave que abre a porta à revelação e ao conhecimento.' Isso reforça a ideia de que a oração não apenas nos conecta a Deus, mas também nos traz clareza e paz em meio às dificuldades."
       </p>
     </div>
 
@@ -177,7 +178,7 @@ export default function Guide() {
         <li>Conclua mostrando como essa experiência reforça o princípio discutido.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> *"Em minha vida, senti o poder da oração quando enfrentei uma decisão importante sobre minha carreira. Orei com fé, pedindo orientação, e senti uma clara impressão de que deveria seguir um caminho específico. Essa experiência me mostrou que Deus realmente ouve e responde às nossas orações, mesmo quando as respostas não são imediatas."*
+        <strong>Exemplo:</strong> "Lembro-me de um momento em que enfrentei um grande desafio. Em meio à incerteza, decidi orar todos os dias com mais sinceridade. Aos poucos, percebi que minha fé se fortalecia e que minha confiança em Deus aumentava, mesmo sem respostas imediatas. A paz que senti foi um testemunho de que Ele estava comigo."
       </p>
     </div>
 
@@ -195,7 +196,7 @@ export default function Guide() {
         <li>Faça uma transição suave para o próximo tópico.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> *"Assim, vemos que a oração não é apenas um ritual, mas uma conversa sincera com um Pai Celestial que nos ama e deseja nos ajudar. Isso nos leva ao próximo ponto: como a oração nos traz paz e direção."*
+        <strong>Exemplo:</strong> "Se desejamos fortalecer nossa fé, precisamos nos aproximar de Deus por meio da oração. Quando nos dedicamos à oração constante, experimentamos uma conexão mais profunda com Deus, sentindo Sua presença em cada aspecto de nossas vidas."
       </p>
     </div>
   </div>
@@ -203,21 +204,21 @@ export default function Guide() {
         {/* Seção 4: Conclusão com Bênção */}
         <section className="mb-8">
           <h2 className="text-2xl font-semibold text-black mb-4" style={{ fontSize: '14pt' }}>
-            4. Conclusão com Bênção
+            4. Conclusão do Discurso
           </h2>
           <p className="text-gray-700 leading-relaxed mb-4" style={{ fontSize: '12pt' }}>
-            A conclusão é o momento de reforçar a mensagem principal e encerrar o discurso com uma bênção.
+            A conclusão é o momento de reforçar a mensagem principal e encerrar o discurso.
           </p>
           <div className="bg-gray-50 p-4 rounded-lg">
             <h3 className="text-lg font-semibold text-blue-700 mb-2">Estrutura sugerida:</h3>
             <ol className="list-decimal list-inside text-gray-700" style={{ fontSize: '12pt' }}>
               <li>Reforce os pontos principais do discurso.</li>
-              <li>Compartilhe seu testemunho sobre o tema.</li>
+              <li>Compartilhe uma reflexão ou testemunho pessoal sobre como aquele princípio impactou sua vida.</li>
               <li>Encerre com uma mensagem de bênção e paz, em nome de Jesus Cristo.</li>
             </ol>
             <h3 className="text-lg font-semibold text-blue-700 mt-4 mb-2">Exemplo:</h3>
             <p className="text-gray-700 italic leading-relaxed" style={{ fontSize: '12pt' }}>
-              *"Hoje vimos como a oração nos conecta com Deus, traz paz e direção, e fortalece nossa fé. Convido todos a dedicarem um tempo diário para orar com sinceridade e buscar a orientação do Senhor. Sei que Ele está sempre pronto para nos ouvir e nos abençoar. Que possamos sentir a paz e o amor do Salvador em nossas vidas, e que Ele nos guie em todas as nossas decisões. Digo estas coisas em nome de Jesus Cristo, amém."*
+              "Ao longo deste discurso, vimos como a oração fortalece nossa fé, nos traz paz e nos aproxima de Deus. Testifico que quando buscamos ao Senhor com sinceridade, Ele nos responde de formas que nem sempre esperamos, mas que sempre nos fortalecem. Que o Senhor nos fortaleça para vivermos com fé e confiança. Em nome de Jesus Cristo, amém."
             </p>
           </div>
         </section>
@@ -231,8 +232,11 @@ export default function Guide() {
             <ul className="list-disc list-inside text-gray-700" style={{ fontSize: '12pt' }}>
               <li><strong>Oração e Estudo:</strong> Ore para receber orientação ao escolher o tema e preparar o discurso. Estude as escrituras e os ensinamentos dos profetas modernos.</li>
               <li><strong>Simplicidade:</strong> Mantenha a linguagem clara e acessível, evitando termos complexos ou jargões.</li>
-              <li><strong>Tempo:</strong> Ajuste o discurso ao tempo disponível (geralmente 10-15 minutos).</li>
+              <li><strong>Tempo:</strong> Ajuste o discurso ao tempo disponível (geralmente 5-15 minutos), e seja objetivo para manter o interesse da audiência.</li>
               <li><strong>Prática:</strong> Pratique o discurso antes de apresentá-lo para garantir fluidez e confiança.</li>
+              <li><strong>Citações e escrituras:</strong> Sempre que possível, reforce seus argumentos com palavras das escrituras ou dos líderes da igreja.</li>
+              <li><strong>Testemunho Pessoal:</strong> Compartilhe experiências pessoais sinceras para fortalecer a conexão com a audiência. Seu testemunho pessoal pode tocar a audiência de maneira profunda.</li>
+
             </ul>
           </div>
         </section>
@@ -248,7 +252,7 @@ export default function Guide() {
 
           {/* Botão de Download (Placeholder) */}
           <a
-            href="#" // Atualize com o link do PDF posteriormente
+            href="/develop" // Atualize com o link do PDF posteriormente
             className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors text-center"
           >
             Baixar Exemplo em PDF

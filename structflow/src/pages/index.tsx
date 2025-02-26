@@ -1,18 +1,182 @@
 import Link from 'next/link';
+import { MessageSquare, ThumbsUp, ExternalLink, Bell } from 'lucide-react';
 
 export default function Home() {
+  // Dados de exemplo para as seções
+  const novidadesData = [
+    {
+      id: 1,
+      titulo: "Lançamento da plataforma StructFlow",
+      data: "15 de fevereiro, 2025",
+      resumo: "Nossa plataforma está oficialmente no ar! Crie discursos impactantes com nossa nova ferramenta intuitiva.",
+    },
+    {
+      id: 2,
+      titulo: "Novos modelos de discurso para eventos acadêmicos",
+      data: "20 de fevereiro, 2025",
+      resumo: "Adicionamos 5 modelos específicos para apresentações e discursos em ambiente universitário.",
+    },
+  ];
+
+  const proxLancamentosData = [
+    {
+      "id": 1,
+      "titulo": "Sistema de Login",
+      "descricao": "Crie sua conta e tenha acesso personalizado aos seus discursos, com a segurança e praticidade que você precisa.",
+      "previsto": "Março 2025"
+    },
+    {
+      "id": 2,
+      "titulo": "Salvar e Editar Discursos",
+      "descricao": "Armazene seus discursos na nuvem e edite sempre que precisar. Nunca mais perca suas ideias!",
+      "previsto": "Abril 2025"
+    },
+    {
+      "id": 3,
+      "titulo": "Modelo para o ENEM",
+      "descricao": "Siga uma estrutura otimizada para a redação do ENEM e garanta mais clareza e coesão no seu texto.",
+      "previsto": "Junho 2025"
+    }
+  ];
+
+  const artigosExternosData = [
+    {
+      id: 1,
+      titulo: "A arte de convencer: técnicas retóricas essenciais",
+      autor: "Maria Silva",
+      fonte: "Revista Comunicação Efetiva",
+      link: "#",
+    },
+    {
+      id: 2,
+      titulo: "Como superar o medo de falar em público",
+      autor: "Carlos Mendes",
+      fonte: "Blog Oratória Moderna",
+      link: "#",
+    },
+  ];
+
   return (
-    <div className="container mx-auto p-4 text-center">
-      <h1 className="text-4xl text-black font-bold mb-4">FlowStruct</h1>
-      <p className="text-lg text-black mb-8">Crie discursos poderosos com clareza e naturalidade.</p>
-      <div className="space-x-4">
-        <Link href="/guide" className="bg-blue-500 text-white px-4 py-2 rounded">
-          Como estruturar um discurso
-        </Link>
-        <Link href="/create" className="bg-green-500 text-white px-4 py-2 rounded">
-          Criar meu discurso
-        </Link>
-      </div>
+    <div className="min-h-screen bg-gray-50">
+
+      {/* Hero Section */}
+      <section className="bg-blue-500 text-white py-16">
+  <div className="w-full px-4 text-center">
+    {/* Logo */}
+    <div className="flex justify-center mb-6">
+      <img src="/heroLogo.png" alt="StructFlow Logo" className="w-48 h-auto" />
+    </div>
+
+    <h2 className="text-5xl font-bold mb-6">
+      Estruture e Aprimore seus Discursos com Facilidade
+    </h2>
+
+    <p className="text-xl mb-8 max-w-3xl mx-auto">
+    Com o StructFlow, você organiza suas ideias de forma lógica e envolvente. 
+    Nossa plataforma ajuda você a criar discursos bem estruturados, facilitando a compreensão, o impacto e a conexão com seu público.
+    </p>
+
+    <div className="flex justify-center space-x-4">
+      <Link href="/guide" className="bg-white text-blue-500 px-6 py-3 rounded-lg font-bold hover:bg-gray-100 transition duration-200">
+        Explorar Recursos
+      </Link>
+      <Link href="/create" className="bg-green-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-green-600 transition duration-200">
+        Criar Discurso Agora
+      </Link>
+    </div>
+  </div>
+</section>
+
+      {/* Novidades Section */}
+      <section className="py-16">
+        <div className="w-full px-4">
+          <div className="flex items-center mb-8">
+            <Bell className="text-blue-500 mr-2" />
+            <h2 className="text-3xl font-bold text-gray-800">Novidades</h2>
+          </div>
+          <div className="grid md:grid-cols-2 gap-8">
+            {novidadesData.map((novidade) => (
+              <div key={novidade.id} className="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition duration-200">
+                <p className="text-sm text-blue-500 mb-2">{novidade.data}</p>
+                <h3 className="text-xl font-semibold mb-2">{novidade.titulo}</h3>
+                <p className="text-gray-600">{novidade.resumo}</p>
+                <Link href={`/develop`} className="inline-block mt-4 text-blue-500 hover:text-blue-700">
+                  Ler mais →
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Próximos Lançamentos Section */}
+      <section className="py-16 bg-gray-100">
+        <div className="w-full px-4">
+          <h2 className="text-3xl font-bold text-gray-800 mb-8">O Que Está Por Vir</h2>
+          <div className="grid md:grid-cols-3 gap-6">
+            {proxLancamentosData.map((lancamento) => (
+              <div key={lancamento.id} className="bg-white p-6 rounded-lg shadow-md border-t-4 border-blue-500">
+                <h3 className="text-xl font-semibold mb-2">{lancamento.titulo}</h3>
+                <p className="text-gray-600 mb-4">{lancamento.descricao}</p>
+                <p className="text-sm font-medium text-green-500">Previsto para: {lancamento.previsto}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Artigos Externos Section */}
+      <section className="py-16">
+        <div className="w-full px-4">
+          <div className="flex items-center mb-8">
+            <ExternalLink className="text-blue-500 mr-2" />
+            <h2 className="text-3xl font-bold text-gray-800">Artigos Recomendados</h2>
+          </div>
+          <div className="grid md:grid-cols-2 gap-8">
+            {artigosExternosData.map((artigo) => (
+              <div key={artigo.id} className="bg-white p-6 rounded-lg shadow-md flex flex-col">
+                <h3 className="text-xl font-semibold mb-2">{artigo.titulo}</h3>
+                <p className="text-gray-600 mb-2">Por: {artigo.autor}</p>
+                <p className="text-sm text-gray-500 mb-4">Fonte: {artigo.fonte}</p>
+                <a 
+                  href={artigo.link} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="mt-auto flex items-center text-blue-500 hover:text-blue-700"
+                >
+                  Ler artigo completo
+                  <ExternalLink className="ml-1 h-4 w-4" />
+                </a>
+              </div>
+            ))}
+          </div>
+          <div className="text-center mt-8">
+            <Link href="/develop" className="text-blue-500 hover:text-blue-700 font-medium">
+              Ver todos os artigos recomendados →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Feedback Section */}
+      <section className="py-16 bg-blue-50">
+        <div className="w-full px-4 text-center">
+          <div className="flex justify-center items-center mb-6">
+            <MessageSquare className="text-blue-500 mr-2" />
+            <h2 className="text-3xl font-bold text-gray-800">Sua Opinião é Importante</h2>
+          </div>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
+            Ajude-nos a melhorar a FlowStruct com suas sugestões e comentários. Queremos criar a melhor ferramenta para seus discursos!
+          </p>
+          <Link 
+            href="/feedback" 
+            className="inline-flex items-center bg-blue-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-600 transition duration-200"
+          >
+            <ThumbsUp className="mr-2 h-5 w-5" />
+            Deixar Feedback
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

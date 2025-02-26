@@ -54,7 +54,7 @@ const SpeechPDF = ({ data }: { data: any }) => (
       {/* Cabeçalho com logo */}
       <View style={styles.header}>
         <Image
-          src="/FlowStruct.png" // Certifique-se de ter o arquivo na pasta public
+          src="/StructFlowName.png" // Certifique-se de ter o arquivo na pasta public
           style={styles.logo}
         />
       </View>

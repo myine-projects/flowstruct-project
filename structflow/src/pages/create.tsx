@@ -1,9 +1,9 @@
 import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { pdf } from '@react-pdf/renderer';
 import SpeechPDF from '../components/SpeechPDF';
-import { useState, useEffect  } from 'react';
+import { useState, useEffect, Key, SetStateAction  } from 'react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-// import { data } from 'autoprefixer';
+import { Info } from 'lucide-react';
 
 type FormValues = {
   title: string;
@@ -51,6 +51,63 @@ export default function Create() {
 
   const [showRemoveAlert, setShowRemoveAlert] = useState<number | null>(null);
   const [showDownloadAlert, setShowDownloadAlert] = useState(false);
+  const [helpModal, setHelpModal] = useState<{ isOpen: boolean; title: string; content: string }>({
+    isOpen: false,
+    title: '',
+    content: '',
+  });
+  
+  const toggleHelpModal = (section: string) => {
+    let title = '';
+    let content = '';
+  
+    switch (section) {
+      case 'title':
+        title = 'Título';
+        content = 'Escolha um título que resuma bem o tema central do discurso. Ele deve ser claro, inspirador e cativante, ajudando a audiência a compreender de imediato sobre o que será abordado.';
+        break;
+      case 'introduction':
+        title = 'Introdução';
+        content = 'Apresente o tema de forma envolvente. Use uma escritura ou citação para fundamentar a mensagem e instigar a reflexão. Finalize destacando os tópicos principais que serão desenvolvidos.';
+        break;
+      case 'development':
+        title = 'Desenvolvimento';
+        content = 'Estruture o discurso em tópicos organizados. Cada tópico deve conter:\n\n- Uma introdução clara ao assunto;\n- Uma escritura ou referência doutrinária;\n- Citações inspiradoras de líderes religiosos;\n- Exemplos ou experiências pessoais que fortaleçam o ponto abordado;\n- Uma conclusão que conecte o tópico ao próximo ponto ou à mensagem principal do discurso.';
+        break;
+      case 'conclusion':
+        title = 'Conclusão';
+        content = 'Reforce os principais aprendizados do discurso, recapitulando as mensagens mais importantes. Compartilhe seu testemunho sincero e incentive a aplicação prática do que foi ensinado. Finalize com uma bênção e uma mensagem de esperança para a audiência.';
+        break;
+      default:
+        break;
+    }
+
+  
+    setHelpModal({
+      isOpen: true,
+      title,
+      content,
+    });
+  };
+
+  const HelpModal = ({ isOpen, onClose, title, content }: { isOpen: boolean; onClose: () => void; title: string; content: string }) => {
+    if (!isOpen) return null;
+  
+    return (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="bg-white p-6 rounded-lg max-w-md w-full">
+          <h3 className="text-xl font-semibold mb-4">{title}</h3>
+          <p className="text-gray-700">{content}</p>
+          <button
+            onClick={onClose}
+            className="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+          >
+            Fechar
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   const formData = useWatch({
     control
@@ -127,7 +184,7 @@ export default function Create() {
   };
 
   return (
-    <div className="container mx-auto p-4">
+    <div className=" p-4">
       <h1 className="text-[24px] text-center font-bold mb-6">Criar meu discurso</h1>
 
       {/* Alerta de download como pop-up */}
@@ -159,18 +216,31 @@ export default function Create() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Título */}
         <div className="card">
-          <h2 className="text-[18px] font-semibold mb-4">1. Título</h2>
-          <input
-            {...register('title', { required: 'O título é obrigatório' })}
-            placeholder="Defina o tema central"
-            className="w-full p-2 border rounded text-[16px]"
-          />
-          {errors.title && <p className="text-red-500 text-[16px]">{errors.title.message}</p>}
-        </div>
+  <div className="flex items-center justify-between">
+    <h2 className="text-[18px] font-semibold mb-4 flex items-center">1. Título
+    <Info
+      className="text-gray-500 cursor-help ml-2"
+      onClick={() => toggleHelpModal('title')}
+    />
+    </h2>
+    
+  </div>
+  <input
+    {...register('title', { required: 'O título é obrigatório' })}
+    placeholder="Defina o tema central"
+    className="w-full p-2 border rounded text-[16px]"
+  />
+  {errors.title && <p className="text-red-500 text-[16px]">{errors.title.message}</p>}
+</div>
 
         {/* Introdução */}
         <div className="card">
-          <h2 className="text-[18px] font-semibold mb-4">2. Introdução</h2>
+          <h2 className="text-[18px] font-semibold mb-4 flex items-center">2. Introdução
+          <Info
+      className="text-gray-500 cursor-help ml-2"
+      onClick={() => toggleHelpModal('introduction')}
+    />
+          </h2>
           <textarea
             {...register('introduction', { required: 'A introdução é obrigatória' })}
             placeholder="Apresente o tema e liste os tópicos"
@@ -182,8 +252,13 @@ export default function Create() {
 
         {/* Desenvolvimento */}
         <div className="card">
-          <h2 className="text-[18px] font-semibold mb-4">3. Desenvolvimento</h2>
-          {fields.map((field, index) => (
+          <h2 className="text-[18px] font-semibold mb-4 flex items-center">3. Desenvolvimento
+          <Info
+      className="text-gray-500 cursor-help ml-2"
+      onClick={() => toggleHelpModal('development')}
+    />
+          </h2>
+          {fields.map((field: { id: Key | null | undefined; }, index: number) => (
             <div key={field.id} className="mb-6 p-4 border rounded bg-gray-50">
               <h3 className="text-xl font-semibold mb-4">Tópico {index + 1}</h3>
               <div className="space-y-4">
@@ -319,7 +394,12 @@ export default function Create() {
 
         {/* Conclusão */}
         <div className="card">
-          <h2 className="text-[18px] font-semibold mb-4">4. Conclusão com Bênção</h2>
+          <h2 className="text-[18px] font-semibold mb-4 flex items-center">4. Conclusão do Discurso
+          <Info
+      className="text-gray-500 cursor-help ml-2"
+      onClick={() => toggleHelpModal('conclusion')}
+    />
+          </h2>
           <textarea
             {...register('conclusion', { required: 'A conclusão é obrigatória' })}
             className="w-full p-2 border rounded text-[16px]"
@@ -333,7 +413,12 @@ export default function Create() {
           {/* Link para Download do PDF */}
           <PDFDownloadButton formData={formData} />
       </form>
-
+      <HelpModal
+  isOpen={helpModal.isOpen}
+  onClose={() => setHelpModal({ isOpen: false, title: '', content: '' })}
+  title={helpModal.title}
+  content={helpModal.content}
+/>
       
     </div>
   );

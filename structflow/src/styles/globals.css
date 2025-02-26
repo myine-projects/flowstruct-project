@@ -31,6 +31,18 @@ h2 {
   @apply text-[16px];
 }
 
+/* Adicione isso ao seu arquivo de estilos globais */
+.popup {
+  position: absolute;
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  z-index: 10;
+  max-width: 300px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
