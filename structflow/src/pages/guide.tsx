@@ -63,7 +63,7 @@ export default function Guide() {
             </ol>
             <h3 className="text-lg font-semibold text-blue-700 mt-4 mb-2">Exemplo:</h3>
             <p className="text-gray-700 italic leading-relaxed" style={{ fontSize: '12pt' }}>
-            &quot;As escrituras ensinam 'orai sem cessar' (1 Tessalonicenses 5:17), mostrando que a oração deve ser parte constante de nossa vida. Mas como podemos aplicar esse princípio de forma prática? A oração nos fortalece espiritualmente, traz paz em momentos de dificuldade e nos ajuda a sentir a orientação divina. Hoje, vamos refletir sobre esses aspectos e como torná-los parte essencial do nosso dia a dia.&quot;
+            &quot;As escrituras ensinam &apos;orai sem cessar&apos; (1 Tessalonicenses 5:17), mostrando que a oração deve ser parte constante de nossa vida. Mas como podemos aplicar esse princípio de forma prática? A oração nos fortalece espiritualmente, traz paz em momentos de dificuldade e nos ajuda a sentir a orientação divina. Hoje, vamos refletir sobre esses aspectos e como torná-los parte essencial do nosso dia a dia.&quot;
             </p>
           </div>
         </section>
@@ -146,7 +146,7 @@ export default function Guide() {
         <li>Mostre como ela se aplica ao tema do discurso.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> &quot;Chegai-vos a Deus, e ele se chegará a vós" (Tiago 4:8). Essa escritura nos ensina que, ao buscarmos a Deus por meio da oração e da fé, Ele se aproxima de nós e nos fortalece em nossa jornada aqui na mortalidade.&quot;
+        <strong>Exemplo:</strong> &quot;&apos;Chegai-vos a Deus, e ele se chegará a vós&apos; (Tiago 4:8). Essa escritura nos ensina que, ao buscarmos a Deus por meio da oração e da fé, Ele se aproxima de nós e nos fortalece em nossa jornada aqui na mortalidade.&quot;
       </p>
     </div>
 
@@ -164,7 +164,7 @@ export default function Guide() {
         <li>Explique como essa citação se relaciona com o tema.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> &quot;O Presidente Russell M. Nelson ensinou: 'A oração é o passaporte para a paz espiritual. É a chave que abre a porta à revelação e ao conhecimento.' Isso reforça a ideia de que a oração não apenas nos conecta a Deus, mas também nos traz clareza e paz em meio às dificuldades.&quot;
+        <strong>Exemplo:</strong> &quot;O Presidente Russell M. Nelson ensinou: &apos;A oração é o passaporte para a paz espiritual. É a chave que abre a porta à revelação e ao conhecimento.&apos; Isso reforça a ideia de que a oração não apenas nos conecta a Deus, mas também nos traz clareza e paz em meio às dificuldades.&quot;
       </p>
     </div>
 

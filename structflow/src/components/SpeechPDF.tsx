@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const SpeechPDF = ({ data }: { data: any }) => (
+const SpeechPDF = ({ data }) => (
   <Document>
     <Page style={styles.page}>
       {/* Cabeçalho com logo */}
@@ -71,7 +71,7 @@ const SpeechPDF = ({ data }: { data: any }) => (
       )}
 
       {/* Desenvolvimento */}
-      {data?.development?.map((topic: any, index: number) => (
+      {data?.development?.map((topic, index: number) => (
         <View key={index} style={styles.section}>
           <View style={styles.divider} />
 
