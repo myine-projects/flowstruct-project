@@ -1,6 +1,20 @@
 // components/SpeechPDF.tsx
 import { Page, Text, View, Document, StyleSheet, Image } from '@react-pdf/renderer';
 
+interface DataType {
+  title?: string;
+  introduction?: string;
+  development?: {
+    topicTitle?: string;
+    topicIntroduction?: string;
+    scripture?: string;
+    quote?: string;
+    experience?: string;
+    conclusion?: string;
+  }[];
+  conclusion?: string;
+}
+
 const styles = StyleSheet.create({
   page: {
     padding: 40,
@@ -48,7 +62,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const SpeechPDF = ({ data }) => (
+const SpeechPDF = ({ data }: { data: DataType }) => (
   <Document>
     <Page style={styles.page}>
       {/* Cabeçalho com logo */}
