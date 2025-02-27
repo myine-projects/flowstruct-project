@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import { ArrowLeft, Construction, Clock } from 'lucide-react';
+import { Construction, Clock } from 'lucide-react';
 import CustomHead from '@/components/CustomHead';
 
 export default function EmDesenvolvimento() {
   return (
     <>
     <CustomHead pageTitle="Em Desenvolvimento" />
-    
+
     <div className="min-h-screen bg-gray-50 flex flex-col">
 
       {/* Conteúdo principal */}

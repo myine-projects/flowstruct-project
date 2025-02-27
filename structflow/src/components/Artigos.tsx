@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MessageSquare, ThumbsUp, ExternalLink, Bell } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 export default function SecaoArtigos() {
 const artigosExternosData = [

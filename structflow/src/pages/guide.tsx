@@ -41,7 +41,7 @@ export default function Guide() {
             </ul>
             <h3 className="text-lg font-semibold text-blue-700 mt-4 mb-2">Exemplo:</h3>
             <p className="text-gray-700 italic leading-relaxed" style={{ fontSize: '12pt' }}>
-              "Como a oração pode transformar nossas vidas?"
+            &quot;Como a oração pode transformar nossas vidas?&quot;
             </p>
           </div>
         </section>
@@ -63,7 +63,7 @@ export default function Guide() {
             </ol>
             <h3 className="text-lg font-semibold text-blue-700 mt-4 mb-2">Exemplo:</h3>
             <p className="text-gray-700 italic leading-relaxed" style={{ fontSize: '12pt' }}>
-              "As escrituras ensinam 'orai sem cessar' (1 Tessalonicenses 5:17), mostrando que a oração deve ser parte constante de nossa vida. Mas como podemos aplicar esse princípio de forma prática? A oração nos fortalece espiritualmente, traz paz em momentos de dificuldade e nos ajuda a sentir a orientação divina. Hoje, vamos refletir sobre esses aspectos e como torná-los parte essencial do nosso dia a dia."
+            &quot;As escrituras ensinam 'orai sem cessar' (1 Tessalonicenses 5:17), mostrando que a oração deve ser parte constante de nossa vida. Mas como podemos aplicar esse princípio de forma prática? A oração nos fortalece espiritualmente, traz paz em momentos de dificuldade e nos ajuda a sentir a orientação divina. Hoje, vamos refletir sobre esses aspectos e como torná-los parte essencial do nosso dia a dia.&quot;
             </p>
           </div>
         </section>
@@ -108,7 +108,7 @@ export default function Guide() {
         <li>Certifique-se de que ele reflita o conteúdo do tópico.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> "A oração fortalece nossa fé e nos aproxima de Deus".
+        <strong>Exemplo:</strong> &quot;A oração fortalece nossa fé e nos aproxima de Deus.&quot;
       </p>
     </div>
 
@@ -127,7 +127,7 @@ export default function Guide() {
         <li>Dê uma visão geral do que será abordado.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> "Muitas vezes, buscamos fortalecer nossa fé, mas encontramos dificuldades para sentir uma conexão mais profunda com Deus. A oração tem um papel fundamental nesse processo, pois nos permite abrir nosso coração ao Senhor e sentir Sua presença em nossa vida diária."
+        <strong>Exemplo:</strong> &quot;Muitas vezes, buscamos fortalecer nossa fé, mas encontramos dificuldades para sentir uma conexão mais profunda com Deus. A oração tem um papel fundamental nesse processo, pois nos permite abrir nosso coração ao Senhor e sentir Sua presença em nossa vida diária.&quot;
       </p>
     </div>
 
@@ -146,7 +146,7 @@ export default function Guide() {
         <li>Mostre como ela se aplica ao tema do discurso.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> "Chegai-vos a Deus, e ele se chegará a vós" (Tiago 4:8). Essa escritura nos ensina que, ao buscarmos a Deus por meio da oração e da fé, Ele se aproxima de nós e nos fortalece em nossa jornada aqui na mortalidade."
+        <strong>Exemplo:</strong> &quot;Chegai-vos a Deus, e ele se chegará a vós" (Tiago 4:8). Essa escritura nos ensina que, ao buscarmos a Deus por meio da oração e da fé, Ele se aproxima de nós e nos fortalece em nossa jornada aqui na mortalidade.&quot;
       </p>
     </div>
 
@@ -164,7 +164,7 @@ export default function Guide() {
         <li>Explique como essa citação se relaciona com o tema.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> "O Presidente Russell M. Nelson ensinou: 'A oração é o passaporte para a paz espiritual. É a chave que abre a porta à revelação e ao conhecimento.' Isso reforça a ideia de que a oração não apenas nos conecta a Deus, mas também nos traz clareza e paz em meio às dificuldades."
+        <strong>Exemplo:</strong> &quot;O Presidente Russell M. Nelson ensinou: 'A oração é o passaporte para a paz espiritual. É a chave que abre a porta à revelação e ao conhecimento.' Isso reforça a ideia de que a oração não apenas nos conecta a Deus, mas também nos traz clareza e paz em meio às dificuldades.&quot;
       </p>
     </div>
 
@@ -183,7 +183,7 @@ export default function Guide() {
         <li>Conclua mostrando como essa experiência reforça o princípio discutido.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> "Lembro-me de um momento em que enfrentei um grande desafio. Em meio à incerteza, decidi orar todos os dias com mais sinceridade. Aos poucos, percebi que minha fé se fortalecia e que minha confiança em Deus aumentava, mesmo sem respostas imediatas. A paz que senti foi um testemunho de que Ele estava comigo."
+        <strong>Exemplo:</strong> &quot;Lembro-me de um momento em que enfrentei um grande desafio. Em meio à incerteza, decidi orar todos os dias com mais sinceridade. Aos poucos, percebi que minha fé se fortalecia e que minha confiança em Deus aumentava, mesmo sem respostas imediatas. A paz que senti foi um testemunho de que Ele estava comigo.&quot;
       </p>
     </div>
 
@@ -201,7 +201,7 @@ export default function Guide() {
         <li>Faça uma transição suave para o próximo tópico.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> "Se desejamos fortalecer nossa fé, precisamos nos aproximar de Deus por meio da oração. Quando nos dedicamos à oração constante, experimentamos uma conexão mais profunda com Deus, sentindo Sua presença em cada aspecto de nossas vidas."
+        <strong>Exemplo:</strong> &quot;Se desejamos fortalecer nossa fé, precisamos nos aproximar de Deus por meio da oração. Quando nos dedicamos à oração constante, experimentamos uma conexão mais profunda com Deus, sentindo Sua presença em cada aspecto de nossas vidas.&quot;
       </p>
     </div>
   </div>
@@ -223,7 +223,7 @@ export default function Guide() {
             </ol>
             <h3 className="text-lg font-semibold text-blue-700 mt-4 mb-2">Exemplo:</h3>
             <p className="text-gray-700 italic leading-relaxed" style={{ fontSize: '12pt' }}>
-              "Ao longo deste discurso, vimos como a oração fortalece nossa fé, nos traz paz e nos aproxima de Deus. Testifico que quando buscamos ao Senhor com sinceridade, Ele nos responde de formas que nem sempre esperamos, mas que sempre nos fortalecem. Que o Senhor nos fortaleça para vivermos com fé e confiança. Em nome de Jesus Cristo, amém."
+            &quot;Ao longo deste discurso, vimos como a oração fortalece nossa fé, nos traz paz e nos aproxima de Deus. Testifico que quando buscamos ao Senhor com sinceridade, Ele nos responde de formas que nem sempre esperamos, mas que sempre nos fortalecem. Que o Senhor nos fortaleça para vivermos com fé e confiança. Em nome de Jesus Cristo, amém.&quot;
             </p>
           </div>
         </section>

@@ -115,7 +115,7 @@ export default function ContactSection() {
                   value={formData.message}
                   onChange={handleChange}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Como podemos ajudar?"
+                  placeholder="Deixe aqui sua duvida ou sugestão!"
                   required
                 ></textarea>
               </div>
