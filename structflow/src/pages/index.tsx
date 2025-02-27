@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { MessageSquare, ThumbsUp, ExternalLink, Bell } from 'lucide-react';
+import ContactForm from '@/components/ContactHome';
+import SecaoEmDesenvolvimento from '@/components/SecaoEmDesenvolvimento';
 
 export default function Home() {
   // Dados de exemplo para as seções
@@ -33,10 +35,16 @@ export default function Home() {
     },
     {
       "id": 3,
-      "titulo": "Modelo para o ENEM",
-      "descricao": "Siga uma estrutura otimizada para a redação do ENEM e garanta mais clareza e coesão no seu texto.",
-      "previsto": "Junho 2025"
-    }
+      "titulo": "Artigos e Novos Guias",
+      "descricao": "Aprenda mais sobre oratória e técnicas de escritas com nossos artigos e guias exclusivos.",
+      "previsto": "Maio 2025"
+    },
+    // {
+    //   "id": 4,
+    //   "titulo": "Modelo para o ENEM",
+    //   "descricao": "Siga uma estrutura otimizada para a redação do ENEM e garanta mais clareza e coesão no seu texto.",
+    //   "previsto": "Junho 2025"
+    // }
   ];
 
   const artigosExternosData = [
@@ -88,7 +96,7 @@ export default function Home() {
 </section>
 
       {/* Novidades Section */}
-      <section className="py-16">
+      {/* <section className="py-16">
         <div className="w-full px-4">
           <div className="flex items-center mb-8">
             <Bell className="text-blue-500 mr-2" />
@@ -107,7 +115,8 @@ export default function Home() {
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
+      <SecaoEmDesenvolvimento />
 
       {/* Próximos Lançamentos Section */}
       <section className="py-16 bg-gray-100">
@@ -125,8 +134,9 @@ export default function Home() {
         </div>
       </section>
 
+            <SecaoEmDesenvolvimento/>
       {/* Artigos Externos Section */}
-      <section className="py-16">
+      {/* <section className="py-16">
         <div className="w-full px-4">
           <div className="flex items-center mb-8">
             <ExternalLink className="text-blue-500 mr-2" />
@@ -156,27 +166,10 @@ export default function Home() {
             </Link>
           </div>
         </div>
-      </section>
+      </section> */}
 
-      {/* Feedback Section */}
-      <section className="py-16 bg-blue-50">
-        <div className="w-full px-4 text-center">
-          <div className="flex justify-center items-center mb-6">
-            <MessageSquare className="text-blue-500 mr-2" />
-            <h2 className="text-3xl font-bold text-gray-800">Sua Opinião é Importante</h2>
-          </div>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
-            Ajude-nos a melhorar a FlowStruct com suas sugestões e comentários. Queremos criar a melhor ferramenta para seus discursos!
-          </p>
-          <Link 
-            href="/feedback" 
-            className="inline-flex items-center bg-blue-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-600 transition duration-200"
-          >
-            <ThumbsUp className="mr-2 h-5 w-5" />
-            Deixar Feedback
-          </Link>
-        </div>
-      </section>
+      {/* Contate-nos Section */}
+      <ContactForm />
     </div>
   );
 }
