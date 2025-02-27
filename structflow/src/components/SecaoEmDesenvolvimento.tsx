@@ -3,7 +3,18 @@ import { Construction, Clock, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 // Componente genérico que pode substituir qualquer seção não finalizada
-const SecaoEmDesenvolvimento = ({ 
+interface SecaoEmDesenvolvimentoProps {
+  titulo?: string;
+  descricao?: string;
+  linkText?: string;
+  linkHref?: string;
+  bgColor?: string;
+  emBreve?: string[] | null;
+  previsao?: string;
+  icone?: React.ComponentType;
+}
+
+const SecaoEmDesenvolvimento: React.FC<SecaoEmDesenvolvimentoProps> = ({ 
   titulo = "Esta seção está em desenvolvimento",
   descricao = "Estamos trabalhando para disponibilizar este conteúdo em breve",
   linkText = "Explorar outros recursos",
