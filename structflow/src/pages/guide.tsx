@@ -256,12 +256,12 @@ export default function Guide() {
           </Link>
 
           {/* Botão de Download (Placeholder) */}
-          <a
+          <Link
             href="/develop" // Atualize com o link do PDF posteriormente
             className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors text-center"
           >
             Baixar Exemplo em PDF
-          </a>
+          </Link>
         </div>
       </div>
     </div>
