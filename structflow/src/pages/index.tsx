@@ -3,7 +3,7 @@ import ContactForm from '@/components/ContactHome';
 import SecaoEmDesenvolvimento from '@/components/SecaoEmDesenvolvimento';
 import CustomHead from '@/components/CustomHead';
 import Image from 'next/image';
-
+ 
 export default function Home() {
   // Dados de exemplo para as seções
   // const novidadesData = [
