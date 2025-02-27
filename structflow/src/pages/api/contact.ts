@@ -41,7 +41,7 @@ export default async function handler(
 
   const mailOptions = {
     from: process.env.EMAIL_USER,
-    to: process.env.CONTACT_EMAIL || 'contato@structflow.com',
+    to: process.env.CONTACT_EMAIL || 'contact.structflow@gmail.com',
     subject: `Mensagem de Contato de ${name}`,
     text: `
       Nome: ${name}

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { MessageSquare, ThumbsUp, ExternalLink, Bell } from 'lucide-react';
 import ContactForm from '@/components/ContactHome';
 import SecaoEmDesenvolvimento from '@/components/SecaoEmDesenvolvimento';
+import CustomHead from '@/components/CustomHead';
 
 export default function Home() {
   // Dados de exemplo para as seções
@@ -47,24 +48,26 @@ export default function Home() {
     // }
   ];
 
-  const artigosExternosData = [
-    {
-      id: 1,
-      titulo: "A arte de convencer: técnicas retóricas essenciais",
-      autor: "Maria Silva",
-      fonte: "Revista Comunicação Efetiva",
-      link: "#",
-    },
-    {
-      id: 2,
-      titulo: "Como superar o medo de falar em público",
-      autor: "Carlos Mendes",
-      fonte: "Blog Oratória Moderna",
-      link: "#",
-    },
-  ];
+  // const artigosExternosData = [
+  //   {
+  //     id: 1,
+  //     titulo: "A arte de convencer: técnicas retóricas essenciais",
+  //     autor: "Maria Silva",
+  //     fonte: "Revista Comunicação Efetiva",
+  //     link: "#",
+  //   },
+  //   {
+  //     id: 2,
+  //     titulo: "Como superar o medo de falar em público",
+  //     autor: "Carlos Mendes",
+  //     fonte: "Blog Oratória Moderna",
+  //     link: "#",
+  //   },
+  //  ];
 
   return (
+    <>
+    <CustomHead pageTitle="Home" />
     <div className="min-h-screen bg-gray-50">
 
       {/* Hero Section */}
@@ -171,5 +174,6 @@ export default function Home() {
       {/* Contate-nos Section */}
       <ContactForm />
     </div>
+    </>
   );
 }

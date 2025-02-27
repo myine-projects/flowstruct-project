@@ -4,6 +4,7 @@ import SpeechPDF from '../components/SpeechPDF';
 import { useState, useEffect, Key, SetStateAction  } from 'react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Info } from 'lucide-react';
+import CustomHead from '@/components/CustomHead';
 
 type FormValues = {
   title: string;
@@ -184,6 +185,9 @@ export default function Create() {
   };
 
   return (
+    <>
+    <CustomHead pageTitle='Criar Discurso'/>
+
     <div className=" p-4">
       <h1 className="text-[24px] text-center font-bold mb-6">Criar meu discurso</h1>
 
@@ -421,5 +425,6 @@ export default function Create() {
 />
       
     </div>
+    </>
   );
 }

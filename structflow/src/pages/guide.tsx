@@ -1,7 +1,12 @@
+import CustomHead from '@/components/CustomHead';
 import Link from 'next/link';
 
 export default function Guide() {
   return (
+    <>
+    <CustomHead pageTitle="Guia Discurso Inspirador" />
+    
+    {/* Conteúdo do Guia */}
     <div className="bg-gray-100 min-h-screen p-8" style={{ fontFamily: 'Arial, sans-serif' }}>
       <div className=" bg-white p-8 rounded-lg shadow-md">
         {/* Título Principal */}
@@ -260,5 +265,6 @@ export default function Guide() {
         </div>
       </div>
     </div>
+    </>
   );
 }
