@@ -1,25 +1,25 @@
 import Link from 'next/link';
-import { MessageSquare, ThumbsUp, ExternalLink, Bell } from 'lucide-react';
 import ContactForm from '@/components/ContactHome';
 import SecaoEmDesenvolvimento from '@/components/SecaoEmDesenvolvimento';
 import CustomHead from '@/components/CustomHead';
+import Image from 'next/image';
 
 export default function Home() {
   // Dados de exemplo para as seções
-  const novidadesData = [
-    {
-      id: 1,
-      titulo: "Lançamento da plataforma StructFlow",
-      data: "15 de fevereiro, 2025",
-      resumo: "Nossa plataforma está oficialmente no ar! Crie discursos impactantes com nossa nova ferramenta intuitiva.",
-    },
-    {
-      id: 2,
-      titulo: "Novos modelos de discurso para eventos acadêmicos",
-      data: "20 de fevereiro, 2025",
-      resumo: "Adicionamos 5 modelos específicos para apresentações e discursos em ambiente universitário.",
-    },
-  ];
+  // const novidadesData = [
+  //   {
+  //     id: 1,
+  //     titulo: "Lançamento da plataforma StructFlow",
+  //     data: "15 de fevereiro, 2025",
+  //     resumo: "Nossa plataforma está oficialmente no ar! Crie discursos impactantes com nossa nova ferramenta intuitiva.",
+  //   },
+  //   {
+  //     id: 2,
+  //     titulo: "Novos modelos de discurso para eventos acadêmicos",
+  //     data: "20 de fevereiro, 2025",
+  //     resumo: "Adicionamos 5 modelos específicos para apresentações e discursos em ambiente universitário.",
+  //   },
+  // ];
 
   const proxLancamentosData = [
     {
@@ -75,7 +75,7 @@ export default function Home() {
   <div className="w-full px-4 text-center">
     {/* Logo */}
     <div className="flex justify-center mb-6">
-      <img src="/heroLogo.png" alt="StructFlow Logo" className="w-48 h-auto" />
+      <Image src="/heroLogo.png" alt="StructFlow Logo" className="w-48 h-auto" width={192} height={192}/>  
     </div>
 
     <h2 className="text-5xl font-bold mb-6">
