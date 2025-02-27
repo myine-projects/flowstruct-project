@@ -154,7 +154,7 @@ export default function Create() {
     remove(index);
   };
 
-  const PDFDownloadButton = ({ formData }) => {
+  const PDFDownloadButton = ({ formData }: { formData: FormData }) => {
     const [isClient, setIsClient] = useState(false);
   
     useEffect(() => {
