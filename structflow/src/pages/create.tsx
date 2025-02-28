@@ -20,6 +20,20 @@ type FormValues = {
   conclusion: string;
 };
 
+interface DataType {
+  title?: string;
+  introduction?: string;
+  development?: {
+    topicTitle?: string;
+    topicIntroduction?: string;
+    scripture?: string;
+    quote?: string;
+    experience?: string;
+    conclusion?: string;
+  }[];
+  conclusion?: string;
+}
+
 const STORAGE_KEY = 'speech-form-data';
 
 export default function Create() {
@@ -154,7 +168,7 @@ export default function Create() {
     remove(index);
   };
 
-  const PDFDownloadButton = ({ formData }: { formData: FormData }) => {
+  const PDFDownloadButton = ({ formData }: { formData: DataType }) => {
     const [isClient, setIsClient] = useState(false);
   
     useEffect(() => {
@@ -415,7 +429,7 @@ export default function Create() {
         {/* Botão de Enviar */}
       
           {/* Link para Download do PDF */}
-          <PDFDownloadButton formData={formData} />
+          <PDFDownloadButton formData={formData as unknown as DataType} />
       </form>
       <HelpModal
   isOpen={helpModal.isOpen}
