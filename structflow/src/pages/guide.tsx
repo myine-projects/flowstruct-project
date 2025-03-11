@@ -255,13 +255,15 @@ export default function Guide() {
             Criar Meu Discurso
           </Link>
 
-          {/* Botão de Download (Placeholder) */}
-          <Link
-            href="/develop" // Atualize com o link do PDF posteriormente
-            className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors text-center"
-          >
-            Baixar Exemplo em PDF
-          </Link>
+          {/* Botão para visualizar o PDF */}
+  <Link
+    href="/pdf/ExemploDiscursoStruct.pdf" 
+    target="_blank" 
+    rel="noopener noreferrer"
+    className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors text-center"
+  >
+    Visualizar Exemplo
+  </Link>
         </div>
       </div>
     </div>

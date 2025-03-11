@@ -132,7 +132,7 @@ const SpeechPDF = ({ data }: { data: DataType }) => (
       {data?.conclusion && (
         <View style={styles.section}>
           <View style={styles.divider} />
-          <Text style={styles.subtitle}>Conclusão com Bênção:</Text>
+          <Text style={styles.subtitle}>Conclusão do Discurso:</Text>
           <Text style={styles.content}>{data.conclusion}</Text>
         </View>
       )}

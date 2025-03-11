@@ -7,7 +7,7 @@ function MyApp({ Component, pageProps }: AppProps) {
   return (
     <div >
       <Header />
-      <main className="w-full px-0 p-16">
+      <main className="w-full px-0 p-16 pb-0">
       <Component {...pageProps} />
       </main>
       <Footer />

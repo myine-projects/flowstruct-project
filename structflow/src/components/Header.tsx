@@ -43,7 +43,7 @@ export default function Header() {
       <div className="container mx-auto flex justify-between items-center p-4 h-full">
         {/* Logo e Nome do Site */}
         <Link href="/" className="flex items-center space-x-2">
-          <Image src="/mainlogo.png" alt="StructFlow Logo" width={150} height={40} />
+          <Image src="/logoMain.png" alt="StructFlow Logo" width={150} height={40} />
         </Link>
 
         {/* Menu Hambúrguer para Mobile */}

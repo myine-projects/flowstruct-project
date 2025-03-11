@@ -214,10 +214,10 @@ export default function Create() {
               Seu discurso foi baixado com sucesso. O que você deseja fazer agora?
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex gap-4">
+          <AlertDialogFooter className="flex justify-center items-center space-x-4"> 
             <AlertDialogCancel 
               onClick={() => setShowDownloadAlert(false)}
-              className="bg-gray-500 text-white hover:bg-gray-600"
+              className="bg-gray-500 text-white hover:bg-gray-300"
             >
               Continuar Editando
             </AlertDialogCancel>
@@ -225,7 +225,7 @@ export default function Create() {
               onClick={handleNewSpeech}
               className="bg-blue-500 hover:bg-blue-600"
             >
-              Criar Novo Discurso
+              Novo Discurso
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -245,7 +245,7 @@ export default function Create() {
   </div>
   <input
     {...register('title', { required: 'O título é obrigatório' })}
-    placeholder="Defina o tema central"
+    placeholder="Escreva um título claro e inspirador que resuma o tema principal do seu discurso, como 'A Força da Fé' ou 'Viver com Propósito'."
     className="w-full p-2 border rounded text-[16px]"
   />
   {errors.title && <p className="text-red-500 text-[16px]">{errors.title.message}</p>}
@@ -261,7 +261,7 @@ export default function Create() {
           </h2>
           <textarea
             {...register('introduction', { required: 'A introdução é obrigatória' })}
-            placeholder="Apresente o tema e liste os tópicos"
+            placeholder="Introduza o tema do discurso com uma escritura (ex.: João 3:16), uma breve explicação ou o contexto geral. Finalize listando os tópicos que você vai abordar, como &apos;1. Jesus Cristo veio para nos salvar e não condenar, 2. Deus nos ama ao ponto de dar seu proprio filho para que pudessemos ser salvos, 3. Como podemos ser salvos em vista do amor de Deus?&apos;."
             className="w-full p-2 border rounded text-[16px]"
             rows={6}
           />
@@ -287,7 +287,7 @@ export default function Create() {
                     {...register(`development.${index}.topicTitle`, {
                       required: 'O título do tópico é obrigatório',
                     })}
-                    placeholder="Título do tópico"
+                    placeholder="Dê um nome ao tópico que conecte ao tema principal, como &apos;A Importância da Fé' ou 'Como a Oração nos Guia&apos;."
                     className="w-full p-2 border rounded"
                   />
                   {errors.development?.[index]?.topicTitle && (
@@ -302,7 +302,7 @@ export default function Create() {
                     {...register(`development.${index}.topicIntroduction`, {
                       // required: 'O título do tópico é obrigatório',
                     })}
-                    placeholder="Breve introdução do tópico"
+                    placeholder="Apresente o tópico em 2-3 frases, explicando seu propósito. Exemplo: &apos;A fé nos ajuda a superar desafios. Vamos ver como ela atua na prática.&apos;"
                     className="w-full p-2 border rounded"
                     rows={4}
                   />
@@ -316,7 +316,7 @@ export default function Create() {
                   <label className="block font-medium mb-1">Escritura ou Base Doutrinária</label>
                   <textarea
                     {...register(`development.${index}.scripture`)}
-                    placeholder="Ex: João 3:16"
+                    placeholder="Insira uma escritura ou referência que apoie o tópico, como &apos;João 3:16 - Porque Deus amou o mundo...&apos; ou um princípio doutrinário. E explique como a escritura se relaciona ao tópico."
                     className="w-full p-2 border rounded"
                     rows={7}
                   />
@@ -327,7 +327,7 @@ export default function Create() {
                   <label className="block font-medium mb-1">Citação de Líderes da Igreja</label>
                   <textarea
                     {...register(`development.${index}.quote`)}
-                    placeholder="Ex: 'A fé é o princípio do poder.' - Presidente Nelson"
+                    placeholder="Adicione uma citação inspiradora de um líder, como &apos;A fé é o princípio do poder&apos; (Presidente Nelson), e explique brevemente seu significado."
                     className="w-full p-2 border rounded"
                     rows={7}
                   />
@@ -338,7 +338,7 @@ export default function Create() {
                   <label className="block font-medium mb-1">Experiência Pessoal ou Exemplo Prático</label>
                   <textarea
                     {...register(`development.${index}.experience`)}
-                    placeholder="Compartilhe uma experiência ou exemplo"
+                    placeholder="Conte uma experiência pessoal ou um exemplo real que ilustre o tópico, como &apos;Certa vez, confiei na oração e recebi uma resposta clara...&apos;"
                     className="w-full p-2 border rounded"
                     rows={7}
                   />
@@ -349,7 +349,7 @@ export default function Create() {
                   <label className="block font-medium mb-1">Desfecho do Tópico</label>
                   <textarea
                     {...register(`development.${index}.conclusion`)}
-                    placeholder="Conclua o tópico"
+                    placeholder="Resuma o tópico em 1-2 frases e conecte-o ao próximo ponto ou ao tema geral, como &apos;Assim, a fé nos guia para agir com confiança.&apos; ou 'Vamos ver agora como a oração pode nos ajudar a fortalecer nossa fé.&apos;"
                     className="w-full p-2 border rounded"
                     rows={4}
                   />
@@ -422,6 +422,7 @@ export default function Create() {
             {...register('conclusion', { required: 'A conclusão é obrigatória' })}
             className="w-full p-2 border rounded text-[16px]"
             rows={5}
+            placeholder="Recapitule os principais pontos (ex.: fé, oração), compartilhe um testemunho pessoal e deixe uma mensagem de esperança, como &apos;Convido todos a aplicar esses princípios.&apos; ou &apos;Que possamos viver com fé e confiança.&apos;"
           />
           {errors.conclusion && <p className="text-red-500 text-[16px]">{errors.conclusion.message}</p>}
         </div>
