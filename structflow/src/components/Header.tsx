@@ -1,12 +1,15 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { FaBook, FaEdit, FaUser, FaSignInAlt, FaBars } from 'react-icons/fa';
+import { FaBook, FaEdit, FaUser, FaSignInAlt, FaBars, FaChartBar, FaSignOutAlt } from 'react-icons/fa';
 import { useState, useEffect } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function Header() {
+  const { user, signOut } = useAuth();
   const [isVisible, setIsVisible] = useState(true); // Controla a visibilidade do Header
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // Controla o menu mobile
   const [lastScrollY, setLastScrollY] = useState(0);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   // Efeito para controlar a visibilidade do Header com base no scroll
   useEffect(() => {
@@ -33,6 +36,16 @@ export default function Header() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, [lastScrollY]);
+
+ // Função para lidar com o logout
+ const handleLogout = async () => {
+  try {
+    await signOut();
+    // O redirecionamento já está sendo feito no AuthContext
+  } catch (error) {
+    console.error('Erro ao fazer logout:', error);
+  }
+};
 
   return (
     <header
@@ -64,22 +77,57 @@ export default function Header() {
             <FaEdit className="mr-2" />
             Criar Discurso
           </Link>
+          {user && (
+            <Link href="/dashboard" className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]">
+              <FaChartBar className="mr-2" />
+              Dashboard
+            </Link>
+          )}
         </nav>
 
-        {/* Login (Desktop) */}
+        {/* Login/Perfil (Desktop) */}
         <div className="hidden lg:flex items-center space-x-4">
-          <Link href={'/develop'}>
-          <button className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]">
-            <FaSignInAlt className="mr-2" />
-            Login
-          </button>
-          </Link>
-          <Link href={'/develop'}>
-          <button className="flex items-center bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700 text-[14px]">
-            <FaUser className="mr-2" />
-            Cadastre-se 
-          </button>
-          </Link>
+          {user ? (
+            <div className="relative">
+              <button 
+                className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]"
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              >
+                <FaUser className="mr-2" />
+                Meu Perfil
+              </button>
+              
+              {isDropdownOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                  <Link href="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                    Configurações
+                  </Link>
+                  <button 
+                    onClick={handleLogout} 
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  >
+                    <FaSignOutAlt className="inline mr-2" />
+                    Sair
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <Link href="/signin">
+                <button className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]">
+                  <FaSignInAlt className="mr-2" />
+                  Login
+                </button>
+              </Link>
+              <Link href="/signup">
+                <button className="flex items-center bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-[14px]">
+                  <FaUser className="mr-2" />
+                  Cadastre-se 
+                </button>
+              </Link>
+            </>
+          )}
         </div>
       </div>
 
@@ -103,17 +151,53 @@ export default function Header() {
               <FaEdit className="mr-2" />
               Criar Discurso
             </Link>
+            {user && (
+              <Link
+                href="/dashboard"
+                className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                <FaChartBar className="mr-2" />
+                Dashboard
+              </Link>
+            )}
           </nav>
 
           <div className="flex flex-col space-y-4 p-4 border-t">
-            <button className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]">
-              <FaSignInAlt className="mr-2" />
-              Login
-            </button>
-            <button className="flex items-center bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700 text-[14px]">
-              <FaUser className="mr-2" />
-              Cadastre-se
-            </button>
+            {user ? (
+              <>
+                <Link
+                  href="/profile"
+                  className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <FaUser className="mr-2" />
+                  Meu Perfil
+                </Link>
+                <button 
+                  onClick={handleLogout}
+                  className="flex items-center text-red-500 hover:text-red-700 text-[14px]"
+                >
+                  <FaSignOutAlt className="mr-2" />
+                  Sair
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/signin" onClick={() => setIsMobileMenuOpen(false)}>
+                  <button className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]">
+                    <FaSignInAlt className="mr-2" />
+                    Login
+                  </button>
+                </Link>
+                <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)}>
+                  <button className="flex items-center bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700 text-[14px]">
+                    <FaUser className="mr-2" />
+                    Cadastre-se
+                  </button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

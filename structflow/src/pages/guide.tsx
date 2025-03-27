@@ -10,7 +10,7 @@ export default function Guide() {
     <div className="bg-gray-100 min-h-screen p-8" style={{ fontFamily: 'Arial, sans-serif' }}>
       <div className=" bg-white p-8 rounded-lg shadow-md">
         {/* Título Principal */}
-        <h1 className="text-4xl font-bold text-blue-800 mb-6 text-center" style={{ fontSize: '18pt' }}>
+        <h1 className="text-4xl font-bold text-blue-600 mb-6 text-center" style={{ fontSize: '18pt' }}>
           Guia Prático para Criar um Discurso Inspirador
         </h1>
 

@@ -2,8 +2,8 @@
 import { createClient } from '@supabase/supabase-js';
 
 // Essas variáveis devem estar no arquivo .env.local
-const supabaseUrl = process.env.SUPABASE_URL || '';
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || '';
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
 // Definição de tipos para usuários
 export type UserLevel = 'basic' | 'premium' | 'pro';
@@ -69,6 +69,26 @@ export const getUserProfile = async (userId: string) => {
   if (error) throw error;
   return data as UserProfile;
 };
+
+// Funções de recuperação e gerenciamento de senha
+export const resetPasswordForEmail = async (email: string, redirectTo?: string) => {
+  const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo
+  });
+  
+  if (error) throw error;
+  return data;
+};
+
+export const updateUserPassword = async (password: string) => {
+  const { data, error } = await supabase.auth.updateUser({
+    password
+  });
+  
+  if (error) throw error;
+  return data;
+};
+
 
 export const updateUserProfile = async (userId: string, updates: Partial<UserProfile>) => {
   const { data, error } = await supabase

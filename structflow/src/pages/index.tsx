@@ -71,7 +71,7 @@ export default function Home() {
     <div className="min-h-screen bg-gray-50">
 
       {/* Hero Section */}
-      <section className="bg-blue-500 text-white py-16">
+      <section className="bg-blue-600 text-white py-16">
   <div className="w-full px-4 text-center">
     {/* Logo */}
     <div className="flex justify-center mb-6">
