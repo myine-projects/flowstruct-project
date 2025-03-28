@@ -15,7 +15,7 @@ export default function Register() {
   const router = useRouter();
   const { signUp } = useAuth(); // Usar o AuthContext
 
-  const handleRegister = async (e) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!termsAccepted) {

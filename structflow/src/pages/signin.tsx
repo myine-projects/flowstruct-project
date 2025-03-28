@@ -18,7 +18,7 @@ export default function Login() {
     }
   }, [router.query, router]);
 
-  const handleLogin = async (e) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
