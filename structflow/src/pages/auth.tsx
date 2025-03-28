@@ -19,7 +19,7 @@ export default function Auth() {
         setMessage(`Token enviado para ${email}! Verifique sua caixa de entrada (e spam).`);
       }
     }, [email, router]);
-  const handleTokenSubmit = async (e) => {
+  const handleTokenSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
