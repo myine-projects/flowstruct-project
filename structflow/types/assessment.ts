@@ -1,7 +1,12 @@
-export interface Topic {
+export interface Topics {
     id: number;
     name: string;
     max: number;
+    questions: string[];
+  }
+  export interface Topic {
+    id: number;
+    name: string;
     questions: string[];
   }
   
