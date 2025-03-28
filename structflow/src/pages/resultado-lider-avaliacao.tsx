@@ -12,7 +12,7 @@ import ImprovementAreas from '@/components/results/ImprovementAreas';
 import { PDFReport } from '@/components/PDFReport';
 
 // Types
-import { EncouragementType, topics, Result } from '@/../types/assessment';
+import { EncouragementType, topics, Result, Topic, AreaToImprove } from '@/../types/assessment';
 import { FileIcon } from 'lucide-react';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title);
@@ -32,11 +32,11 @@ export default function Results() {
     const parsed = answers ? JSON.parse(answers as string) : {};
     
     const calculatedResults: Result[] = topics.map((topic: Topic) => {
-      const scores = Object.values(parsed[topic.id] || {});
+      const scores: number[] = Object.values(parsed[topic.id] || {});
       const total = scores.reduce((sum: number, val: number) => sum + val, 0);
       const percentage = (total / topic.max) * 100;
       
-      const areasToImprove = topic.questions
+      const areasToImprove: AreaToImprove[] = topic.questions
         .map((question, index) => ({
           question,
           score: scores[index] || 0

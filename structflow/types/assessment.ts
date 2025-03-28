@@ -1,6 +1,7 @@
 export interface Topic {
     id: number;
     name: string;
+    max: number;
     questions: string[];
   }
   
