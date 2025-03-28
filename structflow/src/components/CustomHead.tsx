@@ -32,6 +32,8 @@ const CustomHead = ({ pageTitle }: CustomHeadProps) => {
         src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2369344629691914"
         crossOrigin="anonymous"
       />
+      <Script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2369344629691914"
+     crossOrigin="anonymous"/>
     </>
   );
 };
