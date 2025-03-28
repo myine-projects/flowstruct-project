@@ -8,9 +8,15 @@ export interface Topic {
     [topicId: number]: { [questionIndex: number]: number };
   }
   
+  export interface AreaToImprove {
+    question: string;
+    score: number;
+  }
+
   export interface Result {
     name: string;
     percentage: number;
+    areasToImprove: AreaToImprove[];
   }
 
   export interface EncouragementType {
@@ -18,6 +24,9 @@ export interface Topic {
     message: string;
     emoji: string;
   }
+
+ 
+  
 
   export const topics = [
     {

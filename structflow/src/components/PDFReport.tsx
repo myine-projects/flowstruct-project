@@ -1,5 +1,5 @@
 import { Page, Text, View, Document, StyleSheet, Font } from '@react-pdf/renderer';
-
+import {Result} from '@/../types/assessment';
 
 Font.register({
   family: 'Open Sans',
@@ -39,7 +39,12 @@ const styles = StyleSheet.create({
   }
 });
 
-export const PDFReport = ({ results, overall }: { results: any[], overall: number }) => (
+interface PDFReportProps {
+  results: Result[];
+  overall: number;
+}
+
+export const PDFReport = ({ results, overall }: PDFReportProps) => (
   <Document>
     <Page style={styles.page}>
       <Text style={styles.header}>Relatório de Autoavaliação</Text>
@@ -67,7 +72,7 @@ export const PDFReport = ({ results, overall }: { results: any[], overall: numbe
         {results.filter(t => t.areasToImprove.length > 0).map(topic => (
           <View key={topic.name} style={{ marginBottom: 10 }}>
             <Text style={{ fontWeight: 'bold' }}>{topic.name}:</Text>
-            {topic.areasToImprove.map((item: any, idx: number) => (
+            {topic.areasToImprove.map((item, idx) => (
               <Text key={idx} style={styles.item}>
                 - {item.question} (Pontuação: {item.score})
               </Text>

@@ -8,7 +8,7 @@ import CustomHead from '@/components/CustomHead';
 export default function Login() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
+  const [, setMessage] = useState('');
   const [error, setError] = useState('');
   const router = useRouter();
 

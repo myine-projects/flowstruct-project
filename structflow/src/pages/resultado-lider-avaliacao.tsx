@@ -3,20 +3,25 @@ import { Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title } from 'chart.js';
 import CustomHead from '@/components/CustomHead';
 import Link from 'next/link';
-import { useCallback, useMemo } from 'react';
+import { JSX, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 
 // Components
-import EncouragementCard from '@/components/Results/EncouragementCard';
-import ImprovementAreas from '@/components/Results/ImprovementAreas';
+import EncouragementCard from '@/components/results/EncouragementCard';
+import ImprovementAreas from '@/components/results/ImprovementAreas';
 import { PDFReport } from '@/components/PDFReport';
 
 // Types
-import { EncouragementType } from '@/../types/assessment';
-import { topics } from '@/../types/assessment';
+import { EncouragementType, topics, Result } from '@/../types/assessment';
 import { FileIcon } from 'lucide-react';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title);
+
+interface PDFDownloadButtonProps {
+  document: JSX.Element;
+  fileName: string;
+  children: React.ReactNode;
+}
 
 export default function Results() {
   const router = useRouter();
@@ -26,7 +31,7 @@ export default function Results() {
   const { results, overall, parsedAnswers } = useMemo(() => {
     const parsed = answers ? JSON.parse(answers as string) : {};
     
-    const calculatedResults = topics.map(topic => {
+    const calculatedResults: Result[] = topics.map((topic: Topic) => {
       const scores = Object.values(parsed[topic.id] || {});
       const total = scores.reduce((sum: number, val: number) => sum + val, 0);
       const percentage = (total / topic.max) * 100;
@@ -49,11 +54,13 @@ export default function Results() {
   const PDFDownloadButton = dynamic(
     () => import('@react-pdf/renderer').then((mod) => {
       const { PDFDownloadLink } = mod;
-      return ({ document, fileName, children }: any) => (
+      const Component = ({ document, fileName, children }: PDFDownloadButtonProps) => (
         <PDFDownloadLink document={document} fileName={fileName}>
-          {({ loading }: any) => (loading ? 'Preparando PDF...' : children)}
+          {({ loading }: { loading: boolean }) => (loading ? 'Preparando PDF...' : children)}
         </PDFDownloadLink>
       );
+      Component.displayName = 'PDFDownloadButton';
+      return Component;
     }),
     { ssr: false }
   );
@@ -86,36 +93,6 @@ export default function Results() {
       backgroundColor: '#3B82F6'
     }]
   }), [results]);
-
-  // Handlers
-  const downloadResults = useCallback(() => {
-    const blob = new Blob([JSON.stringify({
-      date: new Date().toISOString(),
-      overall,
-      details: results,
-      answers: parsedAnswers
-    }, null, 2)], { type: 'application/json' });
-    
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `resultados-lideranca-${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [overall, results, parsedAnswers]);
-
-  const saveResultsLocally = useCallback(() => {
-    const savedResults = JSON.parse(localStorage.getItem('leadershipResults') || '[]');
-    const newResult = {
-      id: Date.now(),
-      date: new Date().toISOString(),
-      overall,
-      details: results
-    };
-    
-    localStorage.setItem('leadershipResults', JSON.stringify([...savedResults, newResult]));
-    alert('Resultados salvos com sucesso!');
-  }, [overall, results]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -157,25 +134,23 @@ export default function Results() {
         <ImprovementAreas results={results} />
 
         {/* PDF Download Link (renderizado apenas no client-side) */}
-        
-          
-<div className="bg-white p-6 rounded-lg shadow-md mt-6">
-      <h2 className="text-xl font-semibold mb-4">Salvar Resultados</h2>
-      <div className="grid md:grid-cols-3 gap-4">
-      <PDFDownloadButton
-  document={<PDFReport results={results} overall={overall} />}
-  fileName={`relatorio-lideranca-${new Date().toISOString().split('T')[0]}.pdf`}
->
-  <button className="bg-red-100 text-red-600 p-3 rounded-lg hover:bg-red-200 transition flex items-center justify-center gap-2 w-full">
-    <FileIcon size={18} /> PDF
-  </button>
-</PDFDownloadButton>
+        <div className="bg-white p-6 rounded-lg shadow-md mt-6">
+          <h2 className="text-xl font-semibold mb-4">Salvar Resultados</h2>
+          <div className="grid md:grid-cols-3 gap-4">
+            <PDFDownloadButton
+              document={<PDFReport results={results} overall={overall} />}
+              fileName={`relatorio-lideranca-${new Date().toISOString().split('T')[0]}.pdf`}
+            >
+              <button className="bg-red-100 text-red-600 p-3 rounded-lg hover:bg-red-200 transition flex items-center justify-center gap-2 w-full">
+                <FileIcon size={18} /> PDF
+              </button>
+            </PDFDownloadButton>
+          </div>
+          <p className="text-sm text-gray-500 mt-4">
+            Dica: Salve seus resultados para comparar com futuras avaliações.
+          </p>
+        </div>
 
-      </div>
-      <p className="text-sm text-gray-500 mt-4">
-        Dica: Salve seus resultados para comparar com futuras avaliações.
-      </p>
-    </div>
         <div className="mt-8 flex justify-center gap-4">
           <Link 
             href="/autoAvaliacoes" 
