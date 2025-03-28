@@ -16,7 +16,7 @@ export default function Login() {
     if (router.query.registered === 'true') {
       router.push('/welcome?registered=true');
     }
-  }, [router.query]);
+  }, [router.query, router]);
 
   const handleLogin = async (e) => {
     e.preventDefault();

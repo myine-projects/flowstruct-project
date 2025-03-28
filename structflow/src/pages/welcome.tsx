@@ -36,7 +36,7 @@ export default function Welcome() {
     if (user && !loading) {
       setRegistered(false); // Usuário autenticado, exibe mensagem padrão
     }
-  }, [user, loading, router, registered]);
+  }, [user, loading, router, registered, email]);
 
 return (
     <>

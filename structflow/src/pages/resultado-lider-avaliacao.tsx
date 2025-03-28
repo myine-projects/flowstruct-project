@@ -28,7 +28,7 @@ export default function Results() {
   const { answers } = router.query;
 
   // Processamento dos resultados
-  const { results, overall, parsedAnswers } = useMemo(() => {
+  const { results, overall} = useMemo(() => {
     const parsed = answers ? JSON.parse(answers as string) : {};
     
     const calculatedResults: Result[] = topics.map((topic: Topic) => {
