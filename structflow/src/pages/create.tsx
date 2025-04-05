@@ -146,14 +146,15 @@ export default function Create() {
     if (formData.title) filledFields++;
     if (formData.introduction) filledFields++;
     if (formData.conclusion) filledFields++;
-    formData.development.forEach((topic: {
-      topicTitle?: string;
-      topicIntroduction?: string;
-      scripture?: string;
-      quote?: string;
-      experience?: string;
-      conclusion?: string;
-    }) => {
+    if (formData.development) {
+      formData.development.forEach((topic: {
+        topicTitle?: string;
+        topicIntroduction?: string;
+        scripture?: string;
+        quote?: string;
+        experience?: string;
+        conclusion?: string;
+      }) => {
       if (topic.topicTitle) filledFields++;
       if (topic.topicIntroduction) filledFields++;
       if (topic.scripture) filledFields++;
@@ -161,6 +162,7 @@ export default function Create() {
       if (topic.experience) filledFields++;
       if (topic.conclusion) filledFields++;
     });
+  }
     setProgress((filledFields / totalFields) * 100);
   }, [formData, fields.length]);
   
