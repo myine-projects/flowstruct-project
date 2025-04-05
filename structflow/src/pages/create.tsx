@@ -146,7 +146,14 @@ export default function Create() {
     if (formData.title) filledFields++;
     if (formData.introduction) filledFields++;
     if (formData.conclusion) filledFields++;
-    formData.development.forEach((topic: any) => {
+    formData.development.forEach((topic: {
+      topicTitle?: string;
+      topicIntroduction?: string;
+      scripture?: string;
+      quote?: string;
+      experience?: string;
+      conclusion?: string;
+    }) => {
       if (topic.topicTitle) filledFields++;
       if (topic.topicIntroduction) filledFields++;
       if (topic.scripture) filledFields++;
@@ -155,7 +162,7 @@ export default function Create() {
       if (topic.conclusion) filledFields++;
     });
     setProgress((filledFields / totalFields) * 100);
-  }, [formData]);
+  }, [formData, fields.length]);
   
   // const handleSaveDraft = () => {
   //   const draftName = prompt('Nomeie seu rascunho:');
