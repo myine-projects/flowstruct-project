@@ -326,7 +326,7 @@ const handleGenerateSuggestions = () => {
           <label className="block font-medium mb-1 text-center sm:text-left">Escolha um tema:</label>
           <select
             value={selectedTheme}
-            onChange={(e) => setSelectedTheme(e.target.value)}
+            onChange={(e) => setSelectedTheme(e.target.value as Theme)}
             className="w-64 p-2 border rounded text-[16px] bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">Selecione um tema</option>
