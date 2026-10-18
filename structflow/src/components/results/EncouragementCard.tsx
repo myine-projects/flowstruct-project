@@ -1,4 +1,4 @@
-import { EncouragementType } from '@/../types/assessment';
+﻿import { EncouragementType } from '@/../types/assessment';
 
 export default function EncouragementCard({ encouragement, overall }: { encouragement: EncouragementType, overall: number }) {
   return (

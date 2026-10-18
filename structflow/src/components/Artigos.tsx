@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ExternalLink } from 'lucide-react';
 
 export default function SecaoArtigos() {
@@ -47,7 +47,7 @@ return (
           </div>
           <div className="text-center mt-8">
             <Link href="/develop" className="text-blue-500 hover:text-blue-700 font-medium">
-              Ver todos os artigos recomendados →
+              Ver todos os artigos recomendados â†’
             </Link>
           </div>
         </div>

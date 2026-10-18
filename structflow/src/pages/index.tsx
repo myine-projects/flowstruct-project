@@ -1,4 +1,4 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import ContactForm from '@/components/ContactHome';
 import SecaoEmDesenvolvimento from '@/components/SecaoEmDesenvolvimento';
 import CustomHead from '@/components/CustomHead';
@@ -88,13 +88,16 @@ export default function Home() {
     </p>
 
     <div className="flex justify-center space-x-4">
-      <Link href="/guide" className="bg-white text-blue-500 px-6 py-3 rounded-lg font-bold hover:bg-gray-100 transition duration-200">
-        Explorar Recursos
-      </Link>
-      <Link href="/create" className="bg-green-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-green-600 transition duration-200">
-        Criar Discurso Agora
-      </Link>
-    </div>
+  <Link href="/resources" className="bg-white text-blue-500 px-6 py-3 rounded-lg font-bold hover:bg-gray-100 transition duration-200">
+    Recursos
+  </Link>
+  <Link href="/examples" className="bg-blue-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-600 transition duration-200">
+    Ver Exemplos
+  </Link>
+  <Link href="/create" className="bg-green-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-green-600 transition duration-200">
+    Criar Discurso Agora
+  </Link>
+</div>
   </div>
 </section>
 
@@ -137,7 +140,29 @@ export default function Home() {
         </div>
       </section>
 
-            <SecaoEmDesenvolvimento/>
+      <section className="py-16">
+  <div className="w-full px-4">
+    <h2 className="text-3xl font-bold text-gray-800 mb-8">Dicas no Blog</h2>
+    <div className="grid md:grid-cols-2 gap-8">
+      <div className="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition duration-200">
+        <p className="text-sm text-blue-500 mb-2">10 de março, 2025</p>
+        <h3 className="text-xl font-semibold mb-2">5 Dicas para uma Introdução Impactante</h3>
+        <p className="text-gray-600">Aprenda como capturar a atenção do seu público desde o primeiro parágrafo.</p>
+        <Link href="/blog" className="inline-block mt-4 text-blue-500 hover:text-blue-700">
+          Ler mais →
+        </Link>
+      </div>
+      <div className="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition duration-200">
+        <p className="text-sm text-blue-500 mb-2">15 de março, 2025</p>
+        <h3 className="text-xl font-semibold mb-2">Como Usar Histórias Pessoais no seu Discurso</h3>
+        <p className="text-gray-600">Histórias pessoais tornam seu discurso mais humano e envolvente.</p>
+        <Link href="/blog" className="inline-block mt-4 text-blue-500 hover:text-blue-700">
+          Ler mais →
+        </Link>
+      </div>
+    </div>
+  </div>
+</section>
       {/* Artigos Externos Section */}
       {/* <section className="py-16">
         <div className="w-full px-4">

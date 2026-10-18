@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+﻿import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/router';
 import { supabase, UserProfile, UserLevel } from '../lib/supabaseClient';
 import { User } from '@supabase/supabase-js';
@@ -15,6 +15,19 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+function generateTemporaryPassword(length = 16) {
+  const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+  const bytes = new Uint32Array(length);
+  crypto.getRandomValues(bytes);
+
+  let password = '';
+  for (let i = 0; i < length; i++) {
+    password += charset[bytes[i] % charset.length];
+  }
+
+  return password;
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -99,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = async (email: string, name: string, userLevel: UserLevel = 'basic') => {
     try {
       setLoading(true);
-      const tempPassword = Math.random().toString(36).slice(-8); // Senha temporária
+      const tempPassword = generateTemporaryPassword();
   
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -228,3 +241,4 @@ export function useAuth() {
   }
   return context;
 }
+

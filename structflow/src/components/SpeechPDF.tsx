@@ -1,4 +1,4 @@
-// components/SpeechPDF.tsx
+﻿// components/SpeechPDF.tsx
 import { Page, Text, View, Document, StyleSheet, Image } from '@react-pdf/renderer';
 
 interface DataType {
@@ -67,6 +67,7 @@ const SpeechPDF = ({ data }: { data: DataType }) => (
     <Page style={styles.page}>
       {/* Cabeçalho com logo */}
       <View style={styles.header}>
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
         <Image
           src="/StructFlowName.png" // Certifique-se de ter o arquivo na pasta public
           style={styles.logo}
@@ -142,3 +143,4 @@ const SpeechPDF = ({ data }: { data: DataType }) => (
 
 
 export default SpeechPDF;
+

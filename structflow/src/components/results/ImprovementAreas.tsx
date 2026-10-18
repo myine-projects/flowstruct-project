@@ -1,4 +1,4 @@
-import {Result} from '@/../types/assessment';
+﻿import {Result} from '@/../types/assessment';
 
 interface ImprovementAreasProps {
   results: Result[];
@@ -28,7 +28,7 @@ export default function ImprovementAreas({ results }: ImprovementAreasProps) {
         </div>
       ) : (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-green-800">
-          <p>🎉 Incrível! Você não tem áreas críticas para melhorar.</p>
+          <p>ðŸŽ‰ Incrível! Você não tem áreas críticas para melhorar.</p>
         </div>
       )}
     </div>

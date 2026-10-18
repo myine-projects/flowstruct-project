@@ -3,8 +3,11 @@ import Header from '../components/Header';
 import '../styles/globals.css';
 import Footer from '@/components/Footer';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { useRouter } from 'next/router';
 
 function MyApp({ Component, pageProps }: AppProps) {
+  const router = useRouter();
+  if (router.pathname === '/preparar') return <Component {...pageProps} />;
   return (
     <div >
       <AuthProvider>

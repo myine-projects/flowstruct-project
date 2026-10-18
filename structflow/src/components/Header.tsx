@@ -1,6 +1,6 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import Image from 'next/image';
-import { FaBook, FaEdit, FaUser, FaSignInAlt, FaBars, FaChartBar, FaSignOutAlt } from 'react-icons/fa';
+import { FaLayerGroup , FaBook, FaEdit, FaUser, FaSignInAlt, FaBars, FaChartBar, FaSignOutAlt } from 'react-icons/fa';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -77,8 +77,12 @@ export default function Header() {
             <FaEdit className="mr-2" />
             Criar Discurso
           </Link>
+          <Link href="/templates" className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]">
+  <FaLayerGroup className="mr-2" />
+  Templates
+</Link>
           {user && (
-            <Link href="/dashboard" className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]">
+            <Link href="/dashboard1" className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]">
               <FaChartBar className="mr-2" />
               Dashboard
             </Link>
@@ -151,9 +155,17 @@ export default function Header() {
               <FaEdit className="mr-2" />
               Criar Discurso
             </Link>
+            <Link
+  href="/templates"
+  className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]"
+  onClick={() => setIsMobileMenuOpen(false)}
+>
+  <FaLayerGroup className="mr-2" />
+  Templates
+</Link>
             {user && (
               <Link
-                href="/dashboard"
+                href="/dashboard1"
                 className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
@@ -204,3 +216,4 @@ export default function Header() {
     </header>
   );
 }
+

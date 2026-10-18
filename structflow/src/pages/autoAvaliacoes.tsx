@@ -1,4 +1,4 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import CustomHead from '@/components/CustomHead';
 
 export default function IntroducaoAutoavaliacao() {

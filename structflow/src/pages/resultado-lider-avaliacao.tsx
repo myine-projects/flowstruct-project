@@ -1,4 +1,4 @@
-import { useRouter } from 'next/router';
+﻿import { useRouter } from 'next/router';
 import { Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title } from 'chart.js';
 import CustomHead from '@/components/CustomHead';
@@ -70,7 +70,7 @@ export default function Results() {
     if (overall < 50) return {
       title: 'Continue Crescendo!',
       message: 'Sua jornada de liderança está apenas começando. Reflita sobre as áreas destacadas.',
-      emoji: '🙏'
+      emoji: 'ðŸ™'
     };
     if (overall < 75) return {
       title: 'Bom Progresso!',
@@ -80,7 +80,7 @@ export default function Results() {
     return {
       title: 'Excelente Liderança!',
       message: 'Parabéns! Suas respostas refletem uma liderança alinhada com os princípios cristãos.',
-      emoji: '🌟'
+      emoji: 'ðŸŒŸ'
     };
   }, [overall]);
 

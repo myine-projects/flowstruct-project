@@ -1,4 +1,4 @@
-export interface Topics {
+﻿export interface Topics {
     id: number;
     name: string;
     max: number;

@@ -1,4 +1,4 @@
-// lib/supabaseClient.ts
+﻿// lib/supabaseClient.ts
 import { createClient } from '@supabase/supabase-js';
 
 // Essas variáveis devem estar no arquivo .env.local

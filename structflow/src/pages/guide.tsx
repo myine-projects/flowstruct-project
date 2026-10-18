@@ -1,4 +1,4 @@
-import CustomHead from '@/components/CustomHead';
+﻿import CustomHead from '@/components/CustomHead';
 import Link from 'next/link';
 
 export default function Guide() {
@@ -79,7 +79,7 @@ export default function Guide() {
 
   {/* Dica de Tempo */}
   <div className="bg-gray-50 p-4 rounded-lg mb-6">
-    <h3 className="text-lg font-semibold text-blue-700 mb-2">⏰ Dica de Tempo</h3>
+    <h3 className="text-lg font-semibold text-blue-700 mb-2">â° Dica de Tempo</h3>
     <p className="text-gray-700 leading-relaxed" style={{ fontSize: '12pt' }}>
       A quantidade de tópicos depende do tempo disponível. Veja as sugestões:
     </p>
@@ -96,7 +96,7 @@ export default function Guide() {
 
     {/* Título do Tópico */}
     <div className="mb-6">
-      <h4 className="text-lg font-semibold text-black mb-2">📌 Título do Tópico</h4>
+      <h4 className="text-lg font-semibold text-black mb-2">ðŸ“Œ Título do Tópico</h4>
       <p className="text-gray-700 leading-relaxed mb-2" style={{ fontSize: '12pt' }}>
         <strong>Objetivo:</strong> Definir o foco do tópico de forma clara e direta.
       </p>
@@ -114,7 +114,7 @@ export default function Guide() {
 
     {/* Introdução ao Tópico */}
     <div className="mb-6">
-      <h4 className="text-lg font-semibold text-black mb-2">📝 Introdução ao Tópico</h4>
+      <h4 className="text-lg font-semibold text-black mb-2">ðŸ“ Introdução ao Tópico</h4>
       <p className="text-gray-700 leading-relaxed mb-2" style={{ fontSize: '12pt' }}>
         <strong>Objetivo:</strong> Introduza a ideia central de maneira clara e objetiva.
       </p>
@@ -133,7 +133,7 @@ export default function Guide() {
 
     {/* Parte 1: Escritura ou Base Doutrinária */}
     <div className="mb-6">
-      <h4 className="text-lg font-semibold text-black mb-2">📖 Escritura ou Base Doutrinária</h4>
+      <h4 className="text-lg font-semibold text-black mb-2">ðŸ“– Escritura ou Base Doutrinária</h4>
       <p className="text-gray-700 leading-relaxed mb-2" style={{ fontSize: '12pt' }}>
         <strong>Objetivo:</strong> Estabelecer o fundamento espiritual do tópico.
       </p>
@@ -152,7 +152,7 @@ export default function Guide() {
 
     {/* Parte 2: Citação de Líderes da Igreja */}
     <div className="mb-6">
-      <h4 className="text-lg font-semibold text-black mb-2">🗣️ Citação de Líderes da Igreja</h4>
+      <h4 className="text-lg font-semibold text-black mb-2">ðŸ—£ï¸ Citação de Líderes da Igreja</h4>
       <p className="text-gray-700 leading-relaxed mb-2" style={{ fontSize: '12pt' }}>
         <strong>Objetivo:</strong> Fortalecer o tópico com a voz de profetas e apóstolos.
       </p>
@@ -164,13 +164,13 @@ export default function Guide() {
         <li>Explique como essa citação se relaciona com o tema.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> &quot;O Presidente Russell M. Nelson ensinou: &apos;A oração é o passaporte para a paz espiritual. É a chave que abre a porta à revelação e ao conhecimento.&apos; Isso reforça a ideia de que a oração não apenas nos conecta a Deus, mas também nos traz clareza e paz em meio às dificuldades.&quot;
+        <strong>Exemplo:</strong> &quot;O Presidente Russell M. Nelson ensinou: &apos;A oração é o passaporte para a paz espiritual. É a chave que abre a porta Ã  revelação e ao conhecimento.&apos; Isso reforça a ideia de que a oração não apenas nos conecta a Deus, mas também nos traz clareza e paz em meio Ã s dificuldades.&quot;
       </p>
     </div>
 
     {/* Parte 3: Experiência Pessoal ou Exemplo Prático */}
     <div className="mb-6">
-      <h4 className="text-lg font-semibold text-black mb-2">💡 Experiência Pessoal ou Exemplo Prático</h4>
+      <h4 className="text-lg font-semibold text-black mb-2">ðŸ’¡ Experiência Pessoal ou Exemplo Prático</h4>
       <p className="text-gray-700 leading-relaxed mb-2" style={{ fontSize: '12pt' }}>
         <strong>Objetivo:</strong> Mostrar como o princípio se aplica na vida real.
       </p>
@@ -183,13 +183,13 @@ export default function Guide() {
         <li>Conclua mostrando como essa experiência reforça o princípio discutido.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> &quot;Lembro-me de um momento em que enfrentei um grande desafio. Em meio à incerteza, decidi orar todos os dias com mais sinceridade. Aos poucos, percebi que minha fé se fortalecia e que minha confiança em Deus aumentava, mesmo sem respostas imediatas. A paz que senti foi um testemunho de que Ele estava comigo.&quot;
+        <strong>Exemplo:</strong> &quot;Lembro-me de um momento em que enfrentei um grande desafio. Em meio Ã  incerteza, decidi orar todos os dias com mais sinceridade. Aos poucos, percebi que minha fé se fortalecia e que minha confiança em Deus aumentava, mesmo sem respostas imediatas. A paz que senti foi um testemunho de que Ele estava comigo.&quot;
       </p>
     </div>
 
     {/* Parte 4: Desfecho do Tópico */}
     <div className="mb-6">
-      <h4 className="text-lg font-semibold text-black mb-2">🎯 Desfecho do Tópico</h4>
+      <h4 className="text-lg font-semibold text-black mb-2">ðŸŽ¯ Desfecho do Tópico</h4>
       <p className="text-gray-700 leading-relaxed mb-2" style={{ fontSize: '12pt' }}>
         <strong>Objetivo:</strong> Concluir o tópico com uma mensagem clara e impactante.
       </p>
@@ -201,7 +201,7 @@ export default function Guide() {
         <li>Faça uma transição suave para o próximo tópico.</li>
       </ul>
       <p className="text-gray-700 italic leading-relaxed mt-2" style={{ fontSize: '12pt' }}>
-        <strong>Exemplo:</strong> &quot;Se desejamos fortalecer nossa fé, precisamos nos aproximar de Deus por meio da oração. Quando nos dedicamos à oração constante, experimentamos uma conexão mais profunda com Deus, sentindo Sua presença em cada aspecto de nossas vidas.&quot;
+        <strong>Exemplo:</strong> &quot;Se desejamos fortalecer nossa fé, precisamos nos aproximar de Deus por meio da oração. Quando nos dedicamos Ã  oração constante, experimentamos uma conexão mais profunda com Deus, sentindo Sua presença em cada aspecto de nossas vidas.&quot;
       </p>
     </div>
   </div>

@@ -1,4 +1,4 @@
-import { Page, Text, View, Document, StyleSheet, Font } from '@react-pdf/renderer';
+﻿import { Page, Text, View, Document, StyleSheet, Font } from '@react-pdf/renderer';
 import {Result} from '@/../types/assessment';
 
 Font.register({
@@ -60,7 +60,7 @@ export const PDFReport = ({ results, overall }: PDFReportProps) => (
         <Text style={styles.title}>Desempenho por Área</Text>
         {results.map((result) => (
           <Text key={result.name} style={styles.item}>
-            • {result.name}: {result.percentage.toFixed(2)}%
+            â€¢ {result.name}: {result.percentage.toFixed(2)}%
           </Text>
         ))}
       </View>

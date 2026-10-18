@@ -1,0 +1,159 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const ts = require('typescript');
+
+const source = fs.readFileSync(path.join(__dirname, '../src/lib/writing.ts'), 'utf8');
+const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }).outputText;
+const moduleExports = {};
+vm.runInNewContext(compiled, { exports: moduleExports, URL });
+const { createDraft, draftText, readDraft, exampleDraft, essayModel, speechModel, safeUrl, wordCount, sectionStep, appendToSection, suggestStructure, applyStructure } = moduleExports;
+
+test('preserva rascunho importado, incluindo quebras e caracteres, no ciclo de salvamento', () => {
+  const original = '  Minha mensagem — fé\n\nUma segunda ideia.\n';
+  const recovered = readDraft(JSON.stringify(createDraft(speechModel, original)));
+  assert.equal(recovered.imported, original);
+  assert.equal(draftText(recovered), original);
+});
+
+test('a prévia contém apenas o texto e respeita a ordem escolhida', () => {
+  const draft = createDraft();
+  draft.title = 'Mensagem';
+  draft.message = 'Anotação privada de planejamento';
+  draft.sections[0].text = 'Primeira parte';
+  draft.sections[2].text = 'Outra parte';
+  draft.sections.reverse();
+  assert.equal(draftText(draft), 'Mensagem\n\nOutra parte\n\nPrimeira parte');
+  assert.equal(wordCount(draftText(draft)), 5);
+});
+
+test('um modelo argumentativo gera e recupera suas próprias partes e perguntas', () => {
+  const draft = readDraft(JSON.stringify(createDraft(essayModel)));
+  assert.equal(draft.model.messagePrompt, essayModel.messagePrompt);
+  assert.equal(draft.sections.length, 3);
+  assert.equal(draft.sections[1].title, 'Argumentação');
+  assert.equal(draft.model.ideaPrompts[0], 'Minha tese');
+});
+
+test('a demonstração não compartilha seções mutáveis com o rascunho nem com o modelo', () => {
+  const personal = createDraft();
+  const demo = exampleDraft();
+  demo.sections[0].text = 'Alteração de teste';
+  assert.equal(personal.sections[0].text, '');
+  assert.notEqual(exampleDraft().sections[0].text, 'Alteração de teste');
+  assert.equal(speechModel.sections[0].text, undefined);
+});
+
+test('recuperação rejeita dados incompletos ou versões desconhecidas', () => {
+  for (const raw of ['{', 'null', '{}', JSON.stringify({ ...createDraft(), step: 90 }), JSON.stringify({ ...createDraft(), ideas: [null] }), JSON.stringify({ ...createDraft(), model: { ...speechModel, version: 90 } })]) {
+    assert.throws(() => readDraft(raw));
+  }
+});
+
+test('referência alterada perde o selo e links executáveis são rejeitados', () => {
+  const draft = exampleDraft();
+  draft.references[0].url = 'javascript:alert(1)';
+  const recovered = readDraft(JSON.stringify(draft));
+  assert.equal(recovered.references[0].checkedAt, undefined);
+  assert.equal(safeUrl(recovered.references[0].url), null);
+  assert.equal(safeUrl('data:text/html,hello'), null);
+  assert.equal(safeUrl('https://example.com/source'), 'https://example.com/source');
+});
+
+test('migra as seis etapas anteriores sem alterar texto, anotações, referências ou ordem', () => {
+  const expected = [0, 0, 2, 2, 1, 3];
+  for (let step = 0; step < 6; step++) {
+    const previous = exampleDraft();
+    delete previous.flowVersion;
+    previous.step = step;
+    previous.sections.reverse();
+    const recovered = readDraft(JSON.stringify(previous));
+    assert.equal(recovered.step, expected[step]);
+    assert.equal(recovered.flowVersion, 2);
+    assert.equal(draftText(recovered), draftText(previous));
+    assert.equal(JSON.stringify(recovered.ideas), JSON.stringify(previous.ideas));
+    assert.equal(JSON.stringify(recovered.references), JSON.stringify(previous.references));
+    assert.equal(readDraft(JSON.stringify(recovered)).step, expected[step]);
+  }
+});
+
+test('partes continuam na etapa correta mesmo após mudar a ordem do texto', () => {
+  for (const model of [speechModel, essayModel]) {
+    const draft = createDraft(model);
+    draft.sections.reverse();
+    assert.equal(sectionStep(draft, model.sections[0].id), 1);
+    assert.equal(sectionStep(draft, model.sections[model.sections.length - 1].id), 3);
+    assert.equal(sectionStep(draft, 'parte-adicionada'), 2);
+  }
+});
+
+test('acrescenta uma anotação somente ao trecho escolhido sem substituir texto', () => {
+  const draft = createDraft();
+  draft.sections[0].text = 'Minha abertura';
+  draft.sections[1].text = 'Meu argumento';
+  const updated = appendToSection(draft, draft.sections[1].id, 'Uma ideia de apoio');
+  assert.equal(updated.sections[1].text, 'Meu argumento\n\nUma ideia de apoio');
+  assert.equal(updated.sections[0].text, 'Minha abertura');
+  assert.equal(draft.sections[1].text, 'Meu argumento');
+  assert.ok(draftText(updated).includes('Uma ideia de apoio'));
+});
+
+test('texto importado começa na escrita e recebe apoio ao final, sem divisão automática', () => {
+  const draft = createDraft(speechModel, '  Texto original\ncom duas linhas.\n');
+  assert.equal(draft.step, 1);
+  const updated = appendToSection(draft, '', 'Outra ideia');
+  assert.equal(updated.imported, '  Texto original\ncom duas linhas.\n\n\nOutra ideia');
+  assert.equal(draft.imported, '  Texto original\ncom duas linhas.\n');
+});
+
+test('sugere três estruturas e distribui exatamente o tempo informado', () => {
+  for (const [minutes, count] of [[1, 4], [3, 4], [5, 4], [6, 5], [8, 5], [9, 6], [10, 6], [12, 6], [120, 6]]) {
+    const plan = suggestStructure(String(minutes));
+    assert.equal(plan.sections.length, count);
+    assert.equal(plan.sections.reduce((sum, s) => sum + s.suggestedSeconds, 0), minutes * 60);
+  }
+  assert.equal(JSON.stringify(suggestStructure('10').sections.map(s => s.suggestedSeconds)), '[60,120,120,120,120,60]');
+  for (const value of ['', ' ', '-1', '0', '2.5', 'NaN', 'Infinity', '121']) assert.equal(suggestStructure(value), null);
+});
+
+test('usar estrutura cria partes no editor e recupera os tempos após salvar', () => {
+  const draft = applyStructure(createDraft(), suggestStructure('10'));
+  const recovered = readDraft(JSON.stringify(draft));
+  assert.equal(recovered.structureMinutes, 10);
+  assert.equal(recovered.sections.length, 6);
+  assert.equal(sectionStep(recovered, 'opening'), 1);
+  assert.equal(sectionStep(recovered, 'story'), 2);
+  assert.equal(sectionStep(recovered, 'closing'), 3);
+  assert.equal(draftText(recovered), '');
+  assert.equal(recovered.sections[2].suggestedSeconds, 120);
+});
+
+test('mudar duração preserva textos, nomes personalizados e ordem, sem duplicar partes', () => {
+  const draft = exampleDraft();
+  draft.sections.reverse();
+  draft.sections[0].title = 'Meu encerramento';
+  draft.sections.splice(2, 0, { id: 'custom', title: 'Minha história', prompt: 'Minha orientação', text: 'Texto próprio sem perder nada.' });
+  const before = draftText(draft);
+  const long = applyStructure(draft, suggestStructure('10'));
+  const short = applyStructure(long, suggestStructure('3'));
+  const repeated = applyStructure(short, suggestStructure('3'));
+  for (const updated of [long, short, repeated]) {
+    assert.equal(draftText(updated), before);
+    for (const original of draft.sections) {
+      const preserved = updated.sections.find(s => s.id === original.id);
+      assert.equal(preserved.text, original.text);
+      assert.equal(preserved.title, original.title);
+    }
+    assert.equal(new Set(updated.sections.map(s => s.id)).size, updated.sections.length);
+  }
+  assert.equal(short.sections.find(s => s.id === 'story').suggestedSeconds, undefined);
+});
+
+test('estrutura não divide texto importado nem modifica outro modelo', () => {
+  const imported = createDraft(speechModel, 'Texto integral\ncom parágrafos.');
+  const essay = createDraft(essayModel);
+  assert.equal(applyStructure(imported, suggestStructure('10')), imported);
+  assert.equal(applyStructure(essay, suggestStructure('10')), essay);
+});
