@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { FaArrowRight } from 'react-icons/fa';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import CustomHead from '@/components/CustomHead';
 import { useRouter } from 'next/router';
 

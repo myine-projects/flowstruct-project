@@ -84,7 +84,7 @@ export default function Examples() {
             ))}
           </div>
           <div className="text-center mt-12">
-            <Link href="/create" className="bg-green-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-green-600 transition duration-200">
+            <Link href="/preparar"className="bg-green-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-green-600 transition duration-200">
               Crie seu Próprio Texto
             </Link>
           </div>

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Draft } from '@/lib/writing';
-import { deleteSpeech, duplicateSpeech, loadSpeeches } from '@/lib/speechLibrary';
+import { deleteSpeech, duplicateSpeech, exportSpeeches, importSpeeches, loadSpeeches } from '@/lib/speechLibrary';
 import ExportActions from '@/components/writing/ExportActions';
 import styles from '@/components/writing/WritingStudio.module.css';
 
@@ -11,6 +11,8 @@ export default function MySpeeches() {
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
     function refresh() {
       try { setDrafts(loadSpeeches(localStorage).drafts); setError(''); }
@@ -27,13 +29,33 @@ export default function MySpeeches() {
     catch { setError('Não foi possível salvar a alteração. Seus discursos não foram removidos desta lista.'); }
   }
 
+  function downloadBackup() {
+    try {
+      const url = URL.createObjectURL(new Blob([exportSpeeches(localStorage)], { type: 'application/json' }));
+      const anchor = document.createElement('a');
+      anchor.href = url; anchor.download = `structflow-discursos-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(anchor); anchor.click(); anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setNotice('Cópia de segurança baixada. Guarde o arquivo em um lugar seguro.');
+    } catch { setNotice('Não foi possível gerar a cópia de segurança.'); }
+  }
+  async function restoreBackup(file: File | undefined) {
+    if (!file) return;
+    try {
+      const result = importSpeeches(localStorage, await file.text());
+      setDrafts(result.collection.drafts); setError('');
+      setNotice(result.added ? `${result.added} discurso(s) restaurado(s).${result.skipped ? ` ${result.skipped} já estava(m) aqui.` : ''} Nenhum discurso existente foi alterado.` : 'Todos os discursos deste arquivo já estão aqui.');
+    } catch { setNotice('Não foi possível ler este arquivo. Use uma cópia de segurança baixada do StructFlow. Seus discursos não foram alterados.'); }
+  }
+
   return <div className={styles.studio}>
     <Head><title>Meus discursos | StructFlow</title></Head>
     <header className={styles.topbar}><Link href="/" aria-label="StructFlow — início"><Image src="/logoMain.png" alt="StructFlow" width={160} height={60} /></Link><Link href="/preparar">Preparar discurso</Link></header>
     <main className={styles.speechLibrary}>
       <span className={styles.eyebrow}>SEU ESPAÇO DE ESCRITA</span><h1>Meus discursos</h1>
       <p className={styles.lead}>Guarde suas ideias e continue quando quiser. Os discursos ficam apenas neste navegador, inclusive em dispositivos compartilhados. Exporte uma cópia antes de limpar os dados do navegador.</p>
-      <div className={styles.actions}><Link href="/preparar?novo=1">Criar novo discurso →</Link><Link href="/dashboard1">Acessar discursos da versão anterior</Link></div>
+      <div className={styles.actions}><Link href="/preparar?novo=1">Criar novo discurso →</Link><button disabled={!!error || drafts.length === 0} onClick={downloadBackup}>Baixar cópia de segurança</button><button disabled={!!error} onClick={() => fileInput.current?.click()}>Restaurar cópia</button><input ref={fileInput} type="file" accept="application/json,.json" hidden aria-label="Arquivo de cópia de segurança" onChange={event => { void restoreBackup(event.target.files?.[0]); event.target.value = ''; }} /></div>
+      {notice && <p className={styles.notice} role="status">{notice}</p>}
       {error && <p className={styles.notice} role="alert">{error}</p>}
       {!ready ? <p role="status">Carregando discursos…</p> : !error && drafts.length === 0 ? <div className={styles.empty}><h2>Seu próximo discurso começa aqui.</h2><p>Crie um texto para vê-lo nesta lista.</p></div> : null}
       <div className={styles.speechCards}>{[...drafts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(draft => {

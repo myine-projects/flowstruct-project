@@ -1,17 +1,26 @@
 ﻿import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { pdf } from '@react-pdf/renderer';
-import SpeechPDF from '../../components/SpeechPDF';
-import { useState, useEffect } from 'react';
+import SpeechPDF from '@/components/SpeechPDF';
+import { useState, useEffect, Key, ReactNode } from 'react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Book, PenSquare, FileText, CheckCircle, Info, Plus, Minus } from 'lucide-react';
 import CustomHead from '@/components/CustomHead';
 import { supabase } from '@/lib/supabaseClient';
 
 type FormValues = {
+  draftName: ReactNode;
   title: string;
   introduction: string;
-  development: TopicDevelopment[];
+  development: {
+    topicTitle: string;
+    topicIntroduction: string;
+    scripture: string;
+    quote: string;
+    experience: string;
+    conclusion: string;
+  }[];
   conclusion: string;
+  isSuggestion: boolean;
 };
 
 interface DataType {
@@ -43,77 +52,110 @@ interface SpeechSuggestion {
   content: {
     title: string;
     introduction: string;
-    development: TopicDevelopment[];
+    development: {
+      topicTitle: string;
+      topicIntroduction: string;
+      scripture: string;
+      quote: string;
+      experience: string;
+      conclusion: string;
+    }[];
     conclusion: string;
   };
 }
 
 const STORAGE_KEY = 'speech-form-data';
-const SUGGESTION_TEMPLATE_ID = '51f95740-b64a-4058-bfb2-bdc287be30a0';
-const DEFAULT_TOPIC: TopicDevelopment = {
-  topicTitle: '',
-  topicIntroduction: '',
-  scripture: '',
-  quote: '',
-  experience: '',
-  conclusion: '',
-};
-const SPEECH_CATEGORIES = [
-  { id: 'c5c66ac6-35b5-4085-a545-40187f98fb71', name: 'Perdão' },
-  { id: '3121c2cb-7f96-421c-966d-1888399a55e9', name: 'Fé' },
-];
 
 export default function Create() {
   const getSavedData = () => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved) as Partial<FormValues>;
-          return {
-            ...parsed,
-            development:
-              parsed.development && parsed.development.length > 0
-                ? parsed.development
-                : [DEFAULT_TOPIC],
-          };
-        } catch {
-          localStorage.removeItem(STORAGE_KEY);
-        }
-      }
+      return saved ? JSON.parse(saved) : {
+        development: [{ topicTitle: '', topicIntroduction: '', scripture: '', quote: '', experience: '', conclusion: '' }],
+      };
     }
     return {
-      development: [DEFAULT_TOPIC],
+      development: [{ topicTitle: '', topicIntroduction: '', scripture: '', quote: '', experience: '', conclusion: '' }],
     };
   };
 
-  const {
-    register,
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    formState: { errors, isDirty },
-  } = useForm<FormValues>({
-    defaultValues: getSavedData(),
-  });
+  // Atualize o useForm com uma validação condicional
+const {
+  register,
+  control,
+  handleSubmit,
+  reset,
+  setValue,
+  getValues,
+  formState: { errors, isDirty },
+} = useForm<FormValues>({
+  defaultValues: {
+    ...getSavedData(),
+    isSuggestion: false,
+  },
+ 
+});
 
-  const { fields, append, remove, replace } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'development',
   });
-
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [suggestions, setSuggestions] = useState<SpeechSuggestion[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('');
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [showDownloadAlert, setShowDownloadAlert] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveFeedback, setSaveFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [helpModal, setHelpModal] = useState<{ isOpen: boolean; title: string; content: string }>({
     isOpen: false,
     title: '',
     content: '',
   });
+
+  const [showSuggestionModal, setShowSuggestionModal] = useState(false);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [isPublished, setIsPublished] = useState(false);
+// Adicione dentro do seu componente Create()
+const [availableCategories, setAvailableCategories] = useState<{ id: string; name: string }[]>([]);
+const [, setLoadingCategories] = useState(false);
+const [isSaving, setIsSaving] = useState(false);
+
+// Função para carregar categorias do Supabase
+const loadCategories = async () => {
+  setLoadingCategories(true);
+  try {
+    const { data, error } = await supabase
+      .from('categories') // Substitua pelo nome real da sua tabela de categorias
+      .select('id, name')
+      .order('name');
+      
+    if (error) throw error;
+    
+    if (data) {
+      setAvailableCategories(data);
+    }
+  } catch (error) {
+    console.error('Erro ao carregar categorias:', error);
+  } finally {
+    setLoadingCategories(false);
+  }
+};
+
+// Chame esta função no useEffect inicial
+useEffect(() => {
+  const checkAuth = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    setIsAuthenticated(!!user);
+  };
+  checkAuth();
+  loadCategories(); // Adicione esta linha
+}, []);
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setIsAuthenticated(!!user); // true se houver usuário, false se não
+    };
+    checkAuth();
+  }, []);
 
   // Buscar sugestões com base na categoria selecionada
   useEffect(() => {
@@ -122,7 +164,7 @@ export default function Create() {
       try {
         let speechIds: string[] = [];
 
-        // Passo 1: Buscar speech_ids associados à categoria selecionada
+        // Passo 1: Buscar speech_ids associados Ã  categoria selecionada
         if (selectedCategoryId) {
           const { data: categoryData, error: categoryError } = await supabase
             .from('speech_categories')
@@ -134,18 +176,12 @@ export default function Create() {
           speechIds = categoryData?.map((item) => item.speech_id) || [];
         }
 
-        // Se a categoria não tiver discursos associados, evita consulta desnecessária.
-        if (selectedCategoryId && speechIds.length === 0) {
-          setSuggestions([]);
-          return;
-        }
-
         // Passo 2: Buscar discursos com base nos speech_ids ou todos os sugeridos se não houver categoria
         let query = supabase
           .from('speeches')
           .select('id, title, content')
           .eq('is_suggestion', true)
-          .eq('template_id', SUGGESTION_TEMPLATE_ID);
+          .eq('template_id', '51f95740-b64a-4058-bfb2-bdc287be30a0');
 
         if (speechIds.length > 0) {
           query = query.in('id', speechIds);
@@ -171,6 +207,8 @@ export default function Create() {
     fetchSuggestions();
   }, [selectedCategoryId]);
 
+
+  
   const toggleHelpModal = (section: string) => {
     let title = '';
     let content = '';
@@ -227,7 +265,7 @@ export default function Create() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const totalFields = 3 + fields.length * 6;
+    const totalFields = 4 + fields.length * 6;
     let filledFields = 0;
     if (formData.title) filledFields++;
     if (formData.introduction) filledFields++;
@@ -246,7 +284,7 @@ export default function Create() {
   }, [formData, fields.length]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && isDirty) {
+    if (isDirty) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
     }
   }, [formData, isDirty]);
@@ -258,6 +296,7 @@ export default function Create() {
         e.returnValue = '';
       }
     };
+    localStorage.removeItem(STORAGE_KEY);
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
@@ -266,68 +305,110 @@ export default function Create() {
     reset({
       title: '',
       introduction: '',
-      development: [DEFAULT_TOPIC],
+      development: [{ topicTitle: '', topicIntroduction: '', scripture: '', quote: '', experience: '', conclusion: '' }],
       conclusion: '',
     });
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(STORAGE_KEY);
-    }
+    localStorage.removeItem(STORAGE_KEY);
     setShowDownloadAlert(false);
   };
 
-  const onSubmit = async (data: FormValues) => {
-    setSaveFeedback(null);
-    setIsSaving(true);
+ // Modifique o handleSubmit para verificar se é uma sugestão
+const onSubmit = async (data: FormValues) => {
+  if (data.isSuggestion) {
+    // Se for sugestão, mostrar o modal em vez de salvar imediatamente
+    setShowSuggestionModal(true);
+  } else {
+    // Se não for sugestão, salvar normalmente como rascunho
+    await saveSpeech(data, false, []);
+  }
+};
 
-    try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-
-      if (userError || !user) {
-        setSaveFeedback({
-          type: 'error',
-          message: 'Faça login para salvar seu discurso.',
-        });
-        return;
-      }
-
-      const speechPayload = {
-        user_id: user.id,
-        title: data.title,
-        content: {
-          title: data.title,
-          introduction: data.introduction,
-          development: data.development,
-          conclusion: data.conclusion,
-        },
-        template_id: SUGGESTION_TEMPLATE_ID,
-        is_published: false,
-        is_suggestion: false,
-        updated_at: new Date().toISOString(),
-      };
-
-      const { error } = await supabase.from('speeches').insert(speechPayload);
-
-      if (error) {
-        throw error;
-      }
-
-      setSaveFeedback({
-        type: 'success',
-        message: 'Discurso salvo como rascunho com sucesso.',
-      });
-    } catch (error) {
-      console.error('Erro ao salvar discurso:', error);
-      setSaveFeedback({
-        type: 'error',
-        message: 'Não foi possível salvar agora. Tente novamente.',
-      });
-    } finally {
-      setIsSaving(false);
+const saveSpeech = async (data: FormValues, publishStatus: boolean, categories: string[]) => {
+  setIsSaving(true);
+  
+  try {
+    // Verificar autenticação
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !userData.user) {
+      alert('Você precisa estar logado para salvar um discurso.');
+      return;
     }
-  };
+
+    // Preparar dados do discurso
+    const speechData = {
+      user_id: userData.user.id,
+      title: data.title,
+      content: {
+        title: data.title,
+        introduction: data.introduction,
+        development: data.development,
+        conclusion: data.conclusion,
+      },
+      template_id: '51f95740-b64a-4058-bfb2-bdc287be30a0',
+      is_published: publishStatus,
+      is_suggestion: categories.length > 0, // É sugestão se tiver categorias
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    // Iniciar uma "transação" manual (o Supabase não suporta transações reais na API cliente)
+// Passo 1: Inserir o discurso
+    const { data: insertedSpeech, error: speechError } = await supabase
+      .from('speeches')
+      .insert(speechData)
+      .select('id')
+      .single();
+
+    if (speechError) throw speechError;
+    if (!insertedSpeech) throw new Error('Falha ao inserir o discurso.');
+    const speechId = insertedSpeech.id;
+    
+    // Passo 2: Se for sugestão, vincular Ã s categorias
+    if (categories.length > 0) {
+      const categoryPromises = categories.map(categoryId => 
+        supabase
+          .from('speech_categories')
+          .insert({
+            speech_id: speechId,
+            category_id: categoryId,
+            created_at: new Date().toISOString()
+          })
+      );
+      
+      // Executar todas as inserções de categoria em paralelo
+      const categoryResults = await Promise.all(categoryPromises);
+      
+      // Verificar se houve erros
+      const categoryErrors = categoryResults.filter(result => result.error);
+      if (categoryErrors.length > 0) {
+        console.error('Erros ao vincular categorias:', categoryErrors);
+        throw new Error('Houve um problema ao vincular algumas categorias.');
+      }
+    }
+    
+    // Tudo foi salvo com sucesso
+    alert(
+      publishStatus
+        ? 'Discurso publicado e vinculado Ã s categorias com sucesso!'
+        : categories.length > 0
+          ? 'Discurso salvo como sugestão e vinculado Ã s categorias com sucesso!'
+          : 'Discurso salvo como rascunho com sucesso!'
+    );
+    
+    // Limpar o formulário
+    handleNewSpeech();
+    setShowSuggestionModal(false);
+    setSelectedCategories([]);
+    setIsPublished(false);
+    
+  } catch (error: unknown) {
+    console.error('Erro ao salvar discurso:', error);
+    const message = error instanceof Error ? error.message : 'Tente novamente.';
+    alert(`Erro ao salvar o discurso: ${message}`);
+  } finally {
+    setIsSaving(false);
+  }
+};
 
   const [removeModalData, setRemoveModalData] = useState<{ isOpen: boolean; index: number | null }>({
     isOpen: false,
@@ -392,11 +473,9 @@ export default function Create() {
     const handleDownload = async () => {
       const blob = await pdf(<SpeechPDF data={formData} />).toBlob();
       const link = document.createElement('a');
-      const objectUrl = URL.createObjectURL(blob);
-      link.href = objectUrl;
+      link.href = URL.createObjectURL(blob);
       link.download = 'discurso.pdf';
       link.click();
-      URL.revokeObjectURL(objectUrl);
       setShowDownloadAlert(true);
     };
 
@@ -423,11 +502,94 @@ export default function Create() {
     if (!suggestion) return;
   
     const content = suggestion.content;
-    setValue('title', content.title, { shouldDirty: true });
-    setValue('introduction', content.introduction, { shouldDirty: true });
-    replace(content.development.length > 0 ? content.development : [DEFAULT_TOPIC]);
-    setValue('conclusion', content.conclusion, { shouldDirty: true });
+    setValue('title', content.title);
+    setValue('introduction', content.introduction);
+    setValue('development', content.development);
+    setValue('conclusion', content.conclusion);
   };
+
+// Função para lidar com a submissão do modal
+const handleSaveSuggestion = async (publish: boolean) => {
+  if (selectedCategories.length === 0) {
+    alert('Selecione pelo menos uma categoria para sua sugestão.');
+    return;
+  }
+  
+  // Obter os dados do formulário atual (já que react-hook-form os mantém)
+  const formData = getValues();
+  await saveSpeech(formData, publish, selectedCategories);
+};
+
+// Componente do Modal de Sugestões
+const SuggestionModal = () => {
+  if (!showSuggestionModal) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white p-6 rounded-lg max-w-lg w-full">
+        <h3 className="text-xl font-semibold mb-4">Salvar como Sugestão</h3>
+        
+        <div className="mb-4">
+          <p className="text-gray-700 mb-2">Selecione as categorias em que este discurso se enquadra:</p>
+          
+          <div className="grid grid-cols-2 gap-2">
+            {availableCategories.map((category) => (
+              <div key={category.id} className="flex items-center">
+                <input
+                  type="checkbox"
+                  id={`cat-${category.id}`}
+                  checked={selectedCategories.includes(category.id)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setSelectedCategories([...selectedCategories, category.id]);
+                    } else {
+                      setSelectedCategories(
+                        selectedCategories.filter((id) => id !== category.id)
+                      );
+                    }
+                  }}
+                  className="mr-2 h-5 w-5 text-blue-500"
+                />
+                <label htmlFor={`cat-${category.id}`}>{category.name}</label>
+              </div>
+            ))}
+          </div>
+        </div>
+        
+        <div className="mb-6">
+          <p className="text-gray-700">Status de publicação:</p>
+          <div className="flex items-center mt-2">
+            <input
+              type="checkbox"
+              id="publishStatus"
+              checked={isPublished}
+              onChange={(e) => setIsPublished(e.target.checked)}
+              className="mr-2 h-5 w-5 text-blue-500"
+            />
+            <label htmlFor="publishStatus">
+              Publicar imediatamente (visível para todos os usuários)
+            </label>
+          </div>
+        </div>
+        
+        <div className="flex justify-end space-x-4">
+          <button
+            onClick={() => setShowSuggestionModal(false)}
+            className="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400"
+          >
+            Cancelar
+          </button>
+          <button
+            onClick={() => handleSaveSuggestion(isPublished)}
+            className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+          >
+            Salvar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
 
   return (
     <>
@@ -449,7 +611,12 @@ export default function Create() {
           disabled={loadingSuggestions}
         >
           <option value="">Selecione um tema</option>
-          {SPEECH_CATEGORIES.map((category) => (
+          {[
+            { id: 'c5c66ac6-35b5-4085-a545-40187f98fb71', name: 'Perdão' },
+            { id: '3121c2cb-7f96-421c-966d-1888399a55e9', name: 'Fé' },
+            // { id: '068638ee-e073-4f16-bd2f-d547e4a5ca06', name: 'Amor' },
+            // { id: '8f49fff0-7300-4082-8262-f941e159cb87', name: 'Perseverança' },
+          ].map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}
             </option>
@@ -516,18 +683,6 @@ export default function Create() {
           </div>
         </div>
 
-        {saveFeedback && (
-          <div
-            className={`mb-4 rounded border px-4 py-3 text-sm ${
-              saveFeedback.type === 'success'
-                ? 'border-green-300 bg-green-50 text-green-700'
-                : 'border-red-300 bg-red-50 text-red-700'
-            }`}
-          >
-            {saveFeedback.message}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="card">
             <div className="flex items-center justify-between">
@@ -570,7 +725,14 @@ export default function Create() {
               <button
                 type="button"
                 onClick={() =>
-                  append(DEFAULT_TOPIC)
+                  append({
+                    topicTitle: '',
+                    topicIntroduction: '',
+                    scripture: '',
+                    quote: '',
+                    experience: '',
+                    conclusion: '',
+                  })
                 }
                 className="text-blue-500 hover:text-blue-700 flex items-center text-sm border border-blue-300 px-2 py-1 rounded whitespace-nowrap"
               >
@@ -578,7 +740,7 @@ export default function Create() {
               </button>
             </div>
 
-            {fields.map((field: { id: string }, index: number) => (
+            {fields.map((field: { id: Key | null | undefined }, index: number) => (
               <div key={field.id} className="mb-6 p-4 border rounded bg-gray-50">
                 <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                   <h3 className="text-xl font-semibold">Tópico {index + 1}</h3>
@@ -676,23 +838,50 @@ export default function Create() {
             />
             {errors.conclusion && <p className="text-red-500 text-[16px]">{errors.conclusion.message}</p>}
           </div>
+          {/* // Atualize o checkbox no JSX para mostrar o erro corretamente    */}
+          <div className="card">
+  <label className="flex items-center space-x-2">
+    <input
+      type="checkbox"
+      {...register('isSuggestion')}
+      className="h-5 w-5 text-blue-500"
+    />
+    <span>Salvar como sugestão para outros usuários</span>
+  </label>
+  {errors.isSuggestion && (
+    <p className="text-red-500 text-[16px]">{errors.isSuggestion.message}</p>
+  )}
+</div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <PDFDownloadButton formData={formData as unknown as DataType} />
-            <button
-              type="submit"
-              disabled={isSaving}
-              className={`px-6 py-3 rounded text-white ${
-                isSaving ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
-              }`}
-            >
-              {isSaving ? 'Salvando...' : 'Salvar Discurso'}
-            </button>
-          </div>
+
+<div className="flex space-x-4">
+  <PDFDownloadButton formData={formData as unknown as DataType} />
+  <button
+    type="submit"
+    className={`px-6 py-3 rounded text-white ${
+      isAuthenticated && !isSaving
+        ? 'bg-blue-500 hover:bg-blue-600'
+        : 'bg-gray-400 cursor-not-allowed'
+    }`}
+    disabled={!isAuthenticated || isSaving}
+  >
+    {isSaving ? (
+      <>
+        <span className="spinner inline-block mr-2"></span>
+        Salvando...
+      </>
+    ) : (
+      'Salvar Discurso'
+    )}
+  </button>
+  {!isAuthenticated && (
+    <p className="text-red-500 text-sm">Faça login para salvar seu discurso.</p>
+  )}
+</div>
         </form>
       </div>
+      <SuggestionModal />
     </>
   );
 }
-
 

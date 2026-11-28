@@ -61,3 +61,38 @@ test('edição desatualizada não substitui outra versão nem recria um discurso
   assert.throws(() => lib.saveSpeech(store, edited, edited));
   assert.equal(lib.loadSpeeches(store).drafts.length, 0);
 });
+
+test('cópia de segurança restaura discursos sem substituir os existentes', () => {
+  const origin = storage(); const first = writing.exampleDraft(); const second = writing.createDraft();
+  second.title = 'Segundo'; lib.saveSpeech(origin, first); lib.saveSpeech(origin, second);
+  const backup = lib.exportSpeeches(origin);
+
+  // Navegador vazio: tudo volta, com o mesmo texto.
+  const empty = storage();
+  const restored = lib.importSpeeches(empty, backup);
+  assert.equal(restored.added, 2); assert.equal(restored.skipped, 0);
+  assert.equal(lib.loadSpeeches(empty).drafts.find(d => d.id === first.id).sections[0].text, first.sections[0].text);
+
+  // Mesmo navegador: nada é duplicado, inclusive ao repetir.
+  assert.deepEqual([lib.importSpeeches(origin, backup).added, lib.importSpeeches(origin, backup).skipped], [0, 2]);
+  assert.equal(lib.loadSpeeches(origin).drafts.length, 2);
+
+  // Discurso editado depois da cópia: a versão atual fica e a antiga entra separada, uma única vez.
+  const edited = { ...lib.loadSpeeches(origin).drafts.find(d => d.id === first.id) };
+  edited.sections = edited.sections.map((s, i) => i === 0 ? { ...s, text: 'Texto novo' } : s);
+  lib.saveSpeech(origin, edited);
+  assert.equal(lib.importSpeeches(origin, backup).added, 1);
+  assert.equal(lib.importSpeeches(origin, backup).added, 0);
+  const all = lib.loadSpeeches(origin).drafts;
+  assert.equal(all.length, 3);
+  assert.equal(all.find(d => d.id === first.id).sections[0].text, 'Texto novo');
+  assert.equal(all.filter(d => /restaurado$/.test(d.title)).length, 1);
+});
+test('arquivo de cópia inválido não altera os discursos', () => {
+  const store = storage(); lib.saveSpeech(store, writing.exampleDraft());
+  const before = store.getItem(lib.LIBRARY_KEY);
+  assert.throws(() => lib.importSpeeches(store, 'não é json'));
+  assert.throws(() => lib.importSpeeches(store, '{"drafts":"x"}'));
+  assert.throws(() => lib.importSpeeches(store, JSON.stringify({ drafts: [{ schema: 1, id: 'x' }] })));
+  assert.equal(store.getItem(lib.LIBRARY_KEY), before);
+});

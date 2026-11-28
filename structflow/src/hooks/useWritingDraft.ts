@@ -21,6 +21,8 @@ export function useWritingDraft() {
       const collection = loadSpeeches(localStorage);
       const requested = new URLSearchParams(window.location.search).get('id');
       let recovered = collection.drafts.find(item => item.id === (requested ?? collection.activeId));
+      // Sem discurso ativo (o último aberto foi excluído), oferece o editado mais recentemente.
+      if (!recovered && !requested) recovered = [...collection.drafts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
       if (new URLSearchParams(window.location.search).get('novo') === '1') {
         recovered = createDraft(); saveSpeech(localStorage, recovered, null);
         window.history.replaceState(window.history.state, '', `/preparar?id=${encodeURIComponent(recovered.id)}`);

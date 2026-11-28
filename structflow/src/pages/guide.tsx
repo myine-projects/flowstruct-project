@@ -249,7 +249,7 @@ export default function Guide() {
         {/* Botões de Ação */}
         <div className="flex flex-col gap-4 md:flex-row md:justify-center mt-8">
           <Link
-            href="/create"
+            href="/preparar"
             className="bg-green-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors text-center"
           >
             Criar Meu Discurso

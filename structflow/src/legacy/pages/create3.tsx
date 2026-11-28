@@ -1,6 +1,6 @@
 ﻿import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { pdf } from '@react-pdf/renderer';
-import SpeechPDF from '../components/SpeechPDF';
+import SpeechPDF from '@/components/SpeechPDF';
 import { useState, useEffect, Key, ReactNode} from 'react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Book, PenSquare, FileText, CheckCircle, Info, Plus, Minus } from 'lucide-react';

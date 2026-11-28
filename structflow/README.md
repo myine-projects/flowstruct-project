@@ -1,44 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# StructFlow
 
-## Getting Started
+Preparação guiada de discursos: tema e tempo, abertura, ideias, conclusão, ensaio e exportação em PDF. Sem login e sem banco de dados — os discursos ficam no navegador de quem escreve.
 
-First, run the development server:
+## Rodar
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+npm install
+npm run dev      # http://localhost:3000
+npm test         # testes de dados (node --test)
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## O que está no ar
 
-## Build Troubleshooting
+| Rota | Função |
+| --- | --- |
+| `/` | Apresentação e entrada |
+| `/preparar` | Preparador em quatro etapas, exemplo guiado, ensaio, PDF e impressão |
+| `/meus-discursos` | Lista local: continuar, duplicar, excluir, PDF, cópia de segurança e restauração |
+| `/guide`, `/examples`, `/resources`, `/blog`, `/about`, `/contact`, `/privacy`, `/terms` | Páginas de conteúdo da versão anterior, ainda com o visual antigo |
+| `/autoAvaliacoes` e relacionadas | Autoavaliação de liderança (módulo separado) |
 
-If `npm run build` gets very slow or appears stuck, follow the checklist in [BUILD_TROUBLESHOOTING.md](./BUILD_TROUBLESHOOTING.md).
+## Versão anterior
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+Login, painel, templates e editores antigos dependiam de um projeto Supabase que não existe mais. O código está em `src/legacy/pages` (fora das rotas) e os endereços antigos são redirecionados em `next.config.ts`. Para reativar, é preciso criar um novo projeto Supabase, recriar tabelas e políticas e mover as páginas de volta para `src/pages`.
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+## Publicar
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+O preparador não precisa de variáveis de ambiente. Na Vercel, importe o repositório e defina **Root Directory** como `structflow`. As variáveis `EMAIL_*` e `CONTACT_EMAIL` só são necessárias para o formulário de `/contact`.
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Onde está cada coisa
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+- `src/lib/writing.ts` — modelos, formato do rascunho, estrutura por tempo e validação.
+- `src/lib/speechLibrary.ts` — coleção local, duplicação, exclusão, cópia de segurança.
+- `src/hooks/useWritingDraft.ts` — salvamento, conflitos entre abas e modo de exemplo.
+- `src/components/writing/` — editor, companheiro, tempos e exportação.

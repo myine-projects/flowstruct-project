@@ -33,7 +33,8 @@ const stages = [
 ];
 
 export default function OpeningCompanion({ topic, stage }: { topic: string; stage: number }) {
-  const [hidden, setHidden] = useState(false);
+  // Começa recolhido para não cobrir o texto; abre quando a pessoa pede.
+  const [hidden, setHidden] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const helpId = useId();
@@ -43,10 +44,14 @@ export default function OpeningCompanion({ topic, stage }: { topic: string; stag
   const context = stages[stage] ?? stages[0];
   const choices = context.ideas;
 
-  useEffect(() => { setSelected(null); setExpanded(false); }, [stage]);
+  useEffect(() => {
+    setSelected(null); setExpanded(false);
+    // No ensaio (5) o painel cobriria o texto que está sendo lido.
+    if (stage === 5) setHidden(true);
+  }, [stage]);
 
   useEffect(() => {
-    try { setHidden(window.localStorage.getItem(preferenceKey) === 'true'); } catch { /* Help remains usable without storage. */ }
+    try { setHidden(window.localStorage.getItem(preferenceKey) !== 'false'); } catch { /* Help remains usable without storage. */ }
   }, []);
 
   function changeVisibility(value: boolean) {
