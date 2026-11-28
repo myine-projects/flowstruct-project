@@ -215,6 +215,14 @@ test('cartão de tópicos usa a primeira frase, respeita tópicos próprios e a 
   assert.equal(imported.map(i => i.cue).join('|'), 'Um parágrafo.|Outro parágrafo');
   assert.ok(imported.every(i => !i.editable));
 });
+test('resultado do ensaio compara com o tempo disponível e não exige que ele exista', () => {
+  const f = moduleExports.rehearsalFeedback;
+  assert.equal(f(190, ''), 'Tempo de ensaio: 3 min 10 s.');
+  assert.equal(f(190, 'abc'), 'Tempo de ensaio: 3 min 10 s.');
+  assert.equal(f(190, '5'), 'Tempo de ensaio: 3 min 10 s. Restam 1 min 50 s do tempo disponível (5 min).');
+  assert.equal(f(300, '5'), 'Tempo de ensaio: 5 min. Exatamente o tempo disponível (5 min).');
+  assert.match(f(345, '5'), /^Tempo de ensaio: 5 min 45 s\. Passou 45 s do tempo disponível \(5 min\)\./);
+});
 test('mensagem para WhatsApp leva título, texto e origem; textos longos não viram link', () => {
   const m = moduleExports;
   const message = m.shareMessage(' Gratidão ', 'Primeiro.\n\nSegundo: fé & ação?', 'https://exemplo.test');

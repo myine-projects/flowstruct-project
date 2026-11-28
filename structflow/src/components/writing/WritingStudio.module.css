@@ -139,6 +139,7 @@
 .rehearsal { max-width: 1100px; margin: auto; min-height: 80vh; padding: 24px; }
 .rehearsalBar { position: sticky; top: 0; background: var(--sf-background); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .rehearsalBar label { font-size: 12px; display: flex; align-items: center; gap: 10px; }
+.rehearsalResult { flex-basis: 100%; font-size: 13px; color: var(--sf-muted); }
 .timer { font: 26px monospace; font-variant-numeric: tabular-nums; }
 .reading { white-space: pre-wrap; overflow-wrap: anywhere; font-family: Georgia, serif; line-height: 1.9; padding: 44px max(8px, 5vw); }
 .destination { display: flex; gap: 12px; background: var(--sf-soft); border-left: 3px solid var(--primary); border-radius: 8px; padding: 16px; margin-bottom: 24px; font-size: 14px; line-height: 1.7; }

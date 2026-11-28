@@ -181,6 +181,16 @@ export function cueCard(draft: Draft): CueItem[] {
   return draft.sections.filter(s => s.text.trim() || s.cue?.trim()).map(s => ({ id: s.id, title: s.title || 'Parte sem nome', cue: s.cue?.trim() || firstSentence(s.text), editable: true, suggestedSeconds: s.suggestedSeconds }));
 }
 
+// Ensaio: compara o tempo cronometrado com o tempo disponível, sem julgar o resultado.
+export function rehearsalFeedback(seconds: number, minutes: string): string {
+  const spent = `Tempo de ensaio: ${formatDuration(seconds)}.`;
+  const available = Number(minutes) * 60;
+  if (!minutes.trim() || !Number.isFinite(available) || available <= 0) return spent;
+  const diff = seconds - available;
+  if (diff > 0) return `${spent} Passou ${formatDuration(diff)} do tempo disponível (${minutes} min). Procure repetições antes de acelerar a fala.`;
+  return diff === 0 ? `${spent} Exatamente o tempo disponível (${minutes} min).` : `${spent} Restam ${formatDuration(-diff)} do tempo disponível (${minutes} min).`;
+}
+
 // Envio pelo WhatsApp: links muito longos falham, então o chamador usa outro caminho.
 export function shareMessage(title: string, body: string, origin: string): string {
   return [title.trim() && `*${title.trim()}*`, body.trim(), `— Preparado com o StructFlow: ${origin}`].filter(Boolean).join('\n\n');

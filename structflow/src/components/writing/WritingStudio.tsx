@@ -3,7 +3,7 @@ import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Copy, Eye, Feather, FileText, Lightbulb, ListChecks, Mic, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react';
-import { createDraft, Draft, draftText, exampleDraft, library, newId, safeUrl, wordCount, sectionStep, appendToSection, formatDuration, transitionHelp, cueCard, firstSentence } from '@/lib/writing';
+import { createDraft, Draft, draftText, exampleDraft, library, newId, safeUrl, wordCount, sectionStep, appendToSection, formatDuration, transitionHelp, cueCard, firstSentence, estimateSeconds, rehearsalFeedback } from '@/lib/writing';
 import StructureSuggestion from './StructureSuggestion';
 import OpeningCompanion from './OpeningCompanion';
 import PartTiming from './PartTiming';
@@ -37,21 +37,42 @@ function Reorder({ index, count, onMove }: { index: number; count: number; onMov
 }
 function move<T>(items: T[], index: number, direction: number) { const next = [...items]; [next[index], next[index + direction]] = [next[index + direction], next[index]]; return next; }
 
-function Rehearsal({ draft, onClose }: { draft: Draft; onClose: () => void }) {
+function Rehearsal({ draft, pace, onPace, onClose }: { draft: Draft; pace: number; onPace: (value: number) => void; onClose: () => void }) {
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const [fontSize, setFontSize] = useState(24);
+  const [autoScroll, setAutoScroll] = useState(false);
   const started = useRef(0);
+  const article = useRef<HTMLElement>(null);
+  const spoken = draft.imported ?? draft.sections.map(section => section.text).join(' ');
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => setElapsed(Date.now() - started.current), 200);
     return () => window.clearInterval(timer);
   }, [running]);
+  // Rolagem no ritmo de fala: o texto inteiro passa no tempo estimado de leitura.
+  // Rolar à mão continua funcionando; a rolagem segue de onde a pessoa parou.
+  useEffect(() => {
+    if (!running || !autoScroll) return;
+    const total = estimateSeconds(spoken, pace);
+    let frame = 0, last = performance.now(), carry = 0;
+    const step = (now: number) => {
+      if (article.current && total > 0) {
+        carry += article.current.scrollHeight / total * Math.min(now - last, 1000) / 1000;
+        const whole = Math.floor(carry);
+        if (whole > 0) { window.scrollBy(0, whole); carry -= whole; }
+      }
+      last = now; frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [running, autoScroll, pace, spoken]);
   function toggle() { if (!running) started.current = Date.now() - elapsed; setRunning(!running); }
   const seconds = Math.floor(elapsed / 1000);
   return <section className={styles.rehearsal} aria-label="Modo de ensaio">
-    <div className={styles.rehearsalBar}><button onClick={onClose}><ArrowLeft size={17} /> Voltar à preparação</button><span className={styles.timer} aria-label="Tempo de ensaio">{Math.floor(seconds / 60).toString().padStart(2, '0')}:{(seconds % 60).toString().padStart(2, '0')}</span><button className={styles.primary} onClick={toggle}>{running ? 'Pausar' : 'Iniciar ensaio'}</button><button onClick={() => { setRunning(false); setElapsed(0); }} aria-label="Reiniciar cronômetro"><RotateCcw size={18} /></button><label>Tamanho do texto <input aria-label="Tamanho do texto" type="range" min="18" max="36" value={fontSize} onChange={e => setFontSize(Number(e.target.value))} /></label></div>
-    <article style={{ fontSize }} className={styles.reading}>{draftText(draft) || 'Seu texto aparecerá aqui depois que você escrever.'}</article>
+    <div className={styles.rehearsalBar}><button onClick={onClose}><ArrowLeft size={17} /> Voltar à preparação</button><span className={styles.timer} aria-label="Tempo de ensaio">{Math.floor(seconds / 60).toString().padStart(2, '0')}:{(seconds % 60).toString().padStart(2, '0')}</span><button className={styles.primary} onClick={toggle}>{running ? 'Pausar' : 'Iniciar ensaio'}</button><button onClick={() => { setRunning(false); setElapsed(0); window.scrollTo({ top: 0 }); }} aria-label="Reiniciar cronômetro"><RotateCcw size={18} /></button><label>Tamanho do texto <input aria-label="Tamanho do texto" type="range" min="18" max="36" value={fontSize} onChange={e => setFontSize(Number(e.target.value))} /></label><label><input type="checkbox" checked={autoScroll} onChange={e => setAutoScroll(e.target.checked)} /> Rolar o texto sozinho</label>{autoScroll && <label>Ritmo: {pace} palavras/min <input aria-label="Ritmo da rolagem" type="range" min="80" max="180" step="10" value={pace} onChange={e => onPace(Number(e.target.value))} /></label>}
+      {!running && seconds > 0 && <p role="status" className={styles.rehearsalResult}>{rehearsalFeedback(seconds, draft.minutes)}</p>}</div>
+    <article ref={article} style={{ fontSize }} className={styles.reading}>{draftText(draft) || 'Seu texto aparecerá aqui depois que você escrever.'}</article>
   </section>;
 }
 
@@ -244,7 +265,7 @@ export default function WritingStudio() {
       <div className={styles.journeyCard}><div className={styles.row}><BookOpen size={25} /><span className={styles.eyebrow}>DO TEMA AO ENSAIO</span></div><h2>Um passo de cada vez.</h2><p>Você traz suas ideias.<br />A estrutura ajuda a dar forma.</p><ol>{steps.map((step, i) => <li key={step}><span>{i + 1}</span>{step}{i === 3 && <Mic size={16} />}</li>)}</ol><small>Uma estrutura para adaptar, não uma fórmula para seguir.</small></div>
       {importing && <section className={styles.importBox}><h2>Comece com o que você já escreveu</h2><Field label="Cole seu rascunho" value={importText} onChange={setImportText} multiline rows={9} hint="O texto será preservado integralmente. Você poderá editá-lo depois." /><button className={styles.primary} disabled={!importText.trim()} onClick={() => start(importText)}>Usar este rascunho <ArrowRight size={17} /></button></section>}
       <p className={styles.storageStatus} role="status">{status}</p>
-    </main> : rehearsing ? <Rehearsal draft={draft} onClose={() => setRehearsing(false)} /> : <>
+    </main> : rehearsing ? <Rehearsal draft={draft} pace={pace} onPace={setPace} onClose={() => setRehearsing(false)} /> : <>
       <div className={styles.workspaceBar}><button onClick={() => { if (demo) closeDemo(); setEditing(false); }}><ArrowLeft size={16} /> {demo ? 'Sair do exemplo' : 'Início'}</button><span role="status">{demo ? 'Exemplo editorial · alterações não são salvas' : status}</span><button onClick={() => { if (card) setCard(false); else setPreview(!preview); }}><Eye size={17} /> {card ? 'Fechar cartão' : preview ? 'Voltar às etapas' : 'Ver meu discurso'}</button></div>
       {demo && <div className={styles.demoBanner}>Exemplo guiado sobre oração: veja a pergunta, a resposta e sua função no discurso. Seu rascunho pessoal permanece separado.</div>}
       <div className={styles.layout}>
@@ -266,7 +287,7 @@ export default function WritingStudio() {
         </aside>
       </div>
     </>}
-    {editing && draft && draft.model.id === 'discurso-guiado' && <OpeningCompanion key={draft.id} topic={draft.topic} stage={rehearsing ? 5 : preview || card ? 4 : draft.step} />}
+    {editing && draft && !rehearsing && draft.model.id === 'discurso-guiado' && <OpeningCompanion key={draft.id} topic={draft.topic} stage={preview || card ? 4 : draft.step} />}
     <article className={styles.printDocument}>{draft?.title.trim() && <h1>{draft.title.trim()}</h1>}{card ? <ol>{cues.map(item => <li key={item.id}><small>{item.title}{item.suggestedSeconds !== undefined && ` · ${formatDuration(item.suggestedSeconds)}`}</small>{item.cue}</li>)}</ol> : <div>{body}</div>}</article>
     <footer className={styles.footer}>StructFlow · Clareza para suas ideias. Espaço para sua voz.<span>Protótipo · dados neste navegador · sem IA</span></footer>
   </div>;
