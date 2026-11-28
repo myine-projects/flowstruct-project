@@ -48,7 +48,7 @@ export type Draft = {
   audience: string; guidance: string; message: string; reason: string;
   ideas: { id: string; kind: string; text: string }[];
   references: (Reference & { comment: string })[];
-  sections: { id: string; title: string; prompt: string; text: string; suggestedSeconds?: number }[];
+  sections: { id: string; title: string; prompt: string; text: string; suggestedSeconds?: number; cue?: string }[];
   structureMinutes?: number;
   imported: string | null; step: number; updatedAt: string;
 };
@@ -153,6 +153,7 @@ export function readDraft(raw: string): Draft {
   if (d.flowVersion === 2 && d.step > 3) throw new Error('Etapa inválida');
   if (d.structureMinutes !== undefined && (!Number.isInteger(d.structureMinutes) || d.structureMinutes < 1 || d.structureMinutes > 120)) throw new Error('Duração inválida');
   if (d.sections.some(s => s.suggestedSeconds !== undefined && (!Number.isInteger(s.suggestedSeconds) || s.suggestedSeconds < 0 || s.suggestedSeconds > 7200))) throw new Error('Tempo de parte inválido');
+  if (d.sections.some(s => s.cue !== undefined && typeof s.cue !== 'string')) throw new Error('Tópico inválido');
   return { ...d, flowVersion: 2, step: d.flowVersion === 2 ? d.step : [0, 0, 2, 2, 1, 3][d.step], model: d.model.id === essayModel.id ? essayModel : speechModel, references: d.references.map(r => ({ ...r, checkedAt: library.find(ref => ref.id === r.id && ref.url === r.url && ref.title === r.title)?.checkedAt })) };
 }
 export function exampleDraft(): Draft {
@@ -166,4 +167,25 @@ export function exampleDraft(): Draft {
       'Podemos começar com uma prática simples: escolher um momento tranquilo, pensar em uma decisão que precisamos tomar e reconhecer algo pelo qual somos gratos. Cada pessoa pode refletir sobre como tornar esse momento significativo.',
       'Nesta semana, podemos reservar um momento para conversar com Deus. Que esse espaço nos ajude a refletir sobre nossas escolhas e sobre como cuidar das pessoas ao nosso redor.',
     ][i] })) };
+}
+
+// Cartão de tópicos: uma linha por parte para falar sem ler o texto inteiro.
+export function firstSentence(text: string, max = 140): string {
+  const line = text.trim().split(/\r?\n/u)[0]?.trim() ?? '';
+  const sentence = line.match(/^.*?[.!?…](?=\s|$)/u)?.[0] ?? line;
+  return sentence.length > max ? `${sentence.slice(0, max - 1).trimEnd()}…` : sentence;
+}
+export type CueItem = { id: string; title: string; cue: string; editable: boolean; suggestedSeconds?: number };
+export function cueCard(draft: Draft): CueItem[] {
+  if (draft.imported !== null) return draft.imported.split(/\r?\n\s*\r?\n/u).filter(p => p.trim()).map((p, i) => ({ id: `p${i}`, title: `Parágrafo ${i + 1}`, cue: firstSentence(p), editable: false }));
+  return draft.sections.filter(s => s.text.trim() || s.cue?.trim()).map(s => ({ id: s.id, title: s.title || 'Parte sem nome', cue: s.cue?.trim() || firstSentence(s.text), editable: true, suggestedSeconds: s.suggestedSeconds }));
+}
+
+// Envio pelo WhatsApp: links muito longos falham, então o chamador usa outro caminho.
+export function shareMessage(title: string, body: string, origin: string): string {
+  return [title.trim() && `*${title.trim()}*`, body.trim(), `— Preparado com o StructFlow: ${origin}`].filter(Boolean).join('\n\n');
+}
+export function whatsappUrl(message: string): string | null {
+  const encoded = encodeURIComponent(message);
+  return encoded.length <= 7000 ? `https://wa.me/?text=${encoded}` : null;
 }

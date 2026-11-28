@@ -192,3 +192,36 @@ test('estrutura não divide texto importado nem modifica outro modelo', () => {
   assert.equal(applyStructure(imported, suggestStructure('10')), imported);
   assert.equal(applyStructure(essay, suggestStructure('10')), essay);
 });
+
+test('cartão de tópicos usa a primeira frase, respeita tópicos próprios e a ordem', () => {
+  const m = moduleExports;
+  assert.equal(m.firstSentence('Primeira frase aqui. Segunda frase.\nOutra linha'), 'Primeira frase aqui.');
+  assert.equal(m.firstSentence('Você já pensou nisso? Depois continua'), 'Você já pensou nisso?');
+  assert.equal(m.firstSentence('Sem pontuação final'), 'Sem pontuação final');
+  assert.equal(m.firstSentence('Em Alma 37:37 lemos algo. Fim.'), 'Em Alma 37:37 lemos algo.');
+  assert.equal(m.firstSentence('a'.repeat(300)).length, 140);
+  assert.equal(m.firstSentence('  \n '), '');
+  const draft = createDraft();
+  draft.sections[0].text = 'Abertura com pergunta? Depois o tema.';
+  draft.sections[1].text = 'Explicação longa. Mais detalhes.'; draft.sections[1].cue = 'Alma 37:37 — agradecer';
+  const card = m.cueCard(draft);
+  assert.equal(card.map(i => `${i.id}=${i.cue}`).join('|'), 'opening=Abertura com pergunta?|point-1=Alma 37:37 — agradecer');
+  assert.ok(card.every(i => i.editable));
+  // O tópico próprio sobrevive ao salvamento e a aplicar outra estrutura.
+  const saved = readDraft(JSON.stringify(applyStructure(draft, suggestStructure('10'))));
+  assert.equal(saved.sections.find(s => s.id === 'point-1').cue, 'Alma 37:37 — agradecer');
+  assert.throws(() => readDraft(JSON.stringify({ ...draft, sections: draft.sections.map(s => ({ ...s, cue: 5 })) })));
+  const imported = m.cueCard(createDraft(undefined, 'Um parágrafo. Com duas frases.\n\nOutro parágrafo'));
+  assert.equal(imported.map(i => i.cue).join('|'), 'Um parágrafo.|Outro parágrafo');
+  assert.ok(imported.every(i => !i.editable));
+});
+test('mensagem para WhatsApp leva título, texto e origem; textos longos não viram link', () => {
+  const m = moduleExports;
+  const message = m.shareMessage(' Gratidão ', 'Primeiro.\n\nSegundo: fé & ação?', 'https://exemplo.test');
+  assert.equal(message, '*Gratidão*\n\nPrimeiro.\n\nSegundo: fé & ação?\n\n— Preparado com o StructFlow: https://exemplo.test');
+  assert.ok(!m.shareMessage('', 'Texto', 'https://exemplo.test').startsWith('*'));
+  const url = m.whatsappUrl(message);
+  assert.ok(url.startsWith('https://wa.me/?text='));
+  assert.equal(decodeURIComponent(url.split('text=')[1]), message);
+  assert.equal(m.whatsappUrl('ação '.repeat(2000)), null);
+});

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Copy, Eye, Feather, FileText, Lightbulb, Mic, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import { createDraft, Draft, draftText, exampleDraft, library, newId, safeUrl, wordCount, sectionStep, appendToSection, formatDuration, transitionHelp } from '@/lib/writing';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Copy, Eye, Feather, FileText, Lightbulb, ListChecks, Mic, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react';
+import { createDraft, Draft, draftText, exampleDraft, library, newId, safeUrl, wordCount, sectionStep, appendToSection, formatDuration, transitionHelp, cueCard, firstSentence } from '@/lib/writing';
 import StructureSuggestion from './StructureSuggestion';
 import OpeningCompanion from './OpeningCompanion';
 import PartTiming from './PartTiming';
@@ -62,6 +62,7 @@ export default function WritingStudio() {
   const [importText, setImportText] = useState('');
   const [preview, setPreview] = useState(false);
   const [rehearsing, setRehearsing] = useState(false);
+  const [card, setCard] = useState(false);
   const [query, setQuery] = useState('');
   const [ownTitle, setOwnTitle] = useState('');
   const [ownUrl, setOwnUrl] = useState('');
@@ -72,20 +73,21 @@ export default function WritingStudio() {
   const text = draft ? draftText(draft) : '';
   const body = draft ? draft.imported ?? draft.sections.filter(section => section.text.trim()).map(section => section.text).join('\n\n') : '';
   const words = wordCount(body);
+  const cues = draft ? cueCard(draft) : [];
   const currentSections = draft?.sections.filter(section => sectionStep(draft, section.id) === draft.step) ?? [];
   const target = currentSections.find(section => section.id === targetSection)?.id ?? currentSections[0]?.id ?? '';
   const hasBody = !!draft && (draft.imported !== null ? !!draft.imported.trim() : draft.sections.some(section => section.text.trim()));
 
 
-  useEffect(() => { if (editing) heading.current?.focus(); }, [editing, draft?.step, preview]);
+  useEffect(() => { if (editing) heading.current?.focus(); }, [editing, draft?.step, preview, card]);
   useEffect(() => { if (ready && new URLSearchParams(window.location.search).has('id')) setEditing(true); }, [ready]);
 
   function start(imported: string | null = null) {
     if (!open(createDraft(undefined, imported))) return;
-    setEditing(true); setImporting(false); setPreview(false); setNotice('');
+    setEditing(true); setImporting(false); setPreview(false); setCard(false); setNotice('');
   }
   function set(key: keyof Draft, value: string) { update(d => ({ ...d, [key]: value })); }
-  function navigate(step: number) { update(d => ({ ...d, step, flowVersion: 2 })); setPreview(false); setNotice(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function navigate(step: number) { update(d => ({ ...d, step, flowVersion: 2 })); setPreview(false); setCard(false); setNotice(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   async function copy() {
     try { await navigator.clipboard.writeText(text); setNotice('Texto copiado.'); }
     catch { setPreview(true); setNotice('Não foi possível copiar automaticamente. Selecione o texto na prévia e copie manualmente.'); }
@@ -214,9 +216,24 @@ export default function WritingStudio() {
       <p className={styles.muted}>A estimativa é ajustável e não considera todas as pausas. Use o cronômetro para conhecer seu ritmo.</p>
       <div className={styles.note}><h3>Antes de ensaiar</h3><ul className={styles.checks}><li>{hasBody ? 'Há texto para revisar.' : 'Seu texto ainda está vazio. Volte à etapa Escrever a abertura para começar.'}</li>{draft.imported === null && draft.sections.some(s => !s.text.trim()) && <li>Existem partes vazias. Você pode preenchê-las ou removê-las.</li>}{draft.references.some(r => !r.checkedAt) && <li>Confira a autoria e a localização das referências que você adicionou.</li>}{draft.minutes && Number(draft.minutes) > 0 && words / pace > Number(draft.minutes) && <li>A estimativa ultrapassa o tempo disponível. Considere encurtar e ensaiar.</li>}</ul></div>
       <div className={styles.note}><h3>Perguntas para sua revisão</h3><ul className={styles.checks}>{draft.model.review.map(item => <li key={item}>{item}</li>)}</ul><small>Estas perguntas orientam sua reflexão; não são uma nota ou validação doutrinária.</small></div>
-      <div className={styles.actions}><button className={styles.primary} disabled={!hasBody} onClick={() => setRehearsing(true)}><Mic size={18} /> Abrir modo de ensaio</button><button disabled={!hasBody} onClick={copy}><Copy size={17} /> Copiar texto</button><ExportActions title={draft.title} body={body} /></div>
+      <div className={styles.actions}><button className={styles.primary} disabled={!hasBody} onClick={() => setRehearsing(true)}><Mic size={18} /> Abrir modo de ensaio</button><button disabled={!hasBody} onClick={copy}><Copy size={17} /> Copiar texto</button><button disabled={!hasBody} onClick={() => setCard(true)}><ListChecks size={17} /> Cartão de tópicos</button><ExportActions title={draft.title} body={body} /></div>
 
     </>}
+  </>;
+
+  const cardView = draft && <>
+    <span className={styles.eyebrow}>PARA LEVAR COM VOCÊ</span>
+    <h1 ref={heading} tabIndex={-1}>Cartão de tópicos</h1>
+    <p className={styles.lead}>Uma linha por parte, para falar olhando para as pessoas em vez de ler. Cada tópico começa com a primeira frase da parte; troque por palavras que ajudem você a lembrar.</p>
+    {cues.length === 0 ? <div className={styles.empty}><p>Escreva ao menos uma parte do discurso para montar o cartão.</p></div> : <ol className={styles.cueList}>{cues.map((item, i) => {
+      const section = draft.sections.find(s => s.id === item.id);
+      return <li key={item.id}>
+        <span className={styles.eyebrow}>{i + 1} · {item.title}{item.suggestedSeconds !== undefined && ` · ${formatDuration(item.suggestedSeconds)}`}</span>
+        {item.editable && section ? <textarea rows={2} aria-label={`Tópico de ${item.title}`} value={section.cue ?? item.cue} placeholder={firstSentence(section.text)} onChange={e => update(d => ({ ...d, sections: d.sections.map(s => s.id === item.id ? { ...s, cue: e.target.value } : s) }))} /> : <p>{item.cue}</p>}
+      </li>;
+    })}</ol>}
+    <small>{draft.imported !== null ? 'Em textos importados, o cartão usa a primeira frase de cada parágrafo.' : 'Se apagar um tópico, o cartão volta a usar a primeira frase da parte. O texto do discurso não muda.'}</small>
+    <div className={styles.actions}><button className={styles.primary} disabled={!cues.length} onClick={() => window.print()}><Printer size={17} /> Imprimir cartão</button><button onClick={() => setCard(false)}><ArrowLeft size={17} /> Voltar</button></div>
   </>;
 
   return <div className={styles.studio}>
@@ -228,13 +245,13 @@ export default function WritingStudio() {
       {importing && <section className={styles.importBox}><h2>Comece com o que você já escreveu</h2><Field label="Cole seu rascunho" value={importText} onChange={setImportText} multiline rows={9} hint="O texto será preservado integralmente. Você poderá editá-lo depois." /><button className={styles.primary} disabled={!importText.trim()} onClick={() => start(importText)}>Usar este rascunho <ArrowRight size={17} /></button></section>}
       <p className={styles.storageStatus} role="status">{status}</p>
     </main> : rehearsing ? <Rehearsal draft={draft} onClose={() => setRehearsing(false)} /> : <>
-      <div className={styles.workspaceBar}><button onClick={() => { if (demo) closeDemo(); setEditing(false); }}><ArrowLeft size={16} /> {demo ? 'Sair do exemplo' : 'Início'}</button><span role="status">{demo ? 'Exemplo editorial · alterações não são salvas' : status}</span><button onClick={() => setPreview(!preview)}><Eye size={17} /> {preview ? 'Voltar às etapas' : 'Ver meu discurso'}</button></div>
+      <div className={styles.workspaceBar}><button onClick={() => { if (demo) closeDemo(); setEditing(false); }}><ArrowLeft size={16} /> {demo ? 'Sair do exemplo' : 'Início'}</button><span role="status">{demo ? 'Exemplo editorial · alterações não são salvas' : status}</span><button onClick={() => { if (card) setCard(false); else setPreview(!preview); }}><Eye size={17} /> {card ? 'Fechar cartão' : preview ? 'Voltar às etapas' : 'Ver meu discurso'}</button></div>
       {demo && <div className={styles.demoBanner}>Exemplo guiado sobre oração: veja a pergunta, a resposta e sua função no discurso. Seu rascunho pessoal permanece separado.</div>}
       <div className={styles.layout}>
-        <nav className={styles.steps} aria-label="Etapas de preparação"><span className={styles.eyebrow}>{draft.model.name}</span>{steps.map((step, i) => <button key={step} aria-current={draft.step === i && !preview ? 'step' : undefined} onClick={() => navigate(i)}><span>{i + 1}</span>{step}</button>)}<div className={styles.sidebarNote}><Feather size={24} /><p>A melhor mensagem tem a sua voz.</p><small>Você pode voltar e mudar qualquer parte.</small></div></nav>
+        <nav className={styles.steps} aria-label="Etapas de preparação"><span className={styles.eyebrow}>{draft.model.name}</span>{steps.map((step, i) => <button key={step} aria-current={draft.step === i && !preview && !card ? 'step' : undefined} onClick={() => navigate(i)}><span>{i + 1}</span>{step}</button>)}<div className={styles.sidebarNote}><Feather size={24} /><p>A melhor mensagem tem a sua voz.</p><small>Você pode voltar e mudar qualquer parte.</small></div></nav>
         <main className={styles.editor}>
-          {preview && <div className={styles.actions}><ExportActions title={draft.title} body={body} /></div>}
-          {preview ? <><span className={styles.eyebrow}>SEU TEXTO, POR INTEIRO</span><h1 ref={heading} tabIndex={-1}>Minha mensagem</h1><p className={styles.lead}>Apenas o texto escrito entra aqui. Ideias e referências ficam nas suas anotações.</p><article className={styles.preview}>{text || 'Escreva seu primeiro parágrafo em Escrever a abertura. Ele aparecerá aqui imediatamente.'}</article><div className={styles.actions}><button disabled={!hasBody} onClick={copy}><Copy size={17} /> Copiar texto</button><button onClick={() => navigate(1)}><Feather size={17} /> Continuar escrevendo</button></div></> : <><span className={styles.eyebrow}>ETAPA {draft.step + 1} DE 4</span><h1 ref={heading} tabIndex={-1}>{steps[draft.step]}</h1><p className={styles.lead}>{subtitles[draft.step]}</p><div className={styles.form}>{content}</div><div className={styles.navigation}><button disabled={draft.step === 0} onClick={() => navigate(draft.step - 1)}><ArrowLeft size={17} /> Voltar</button>{draft.step < 3 ? <button className={styles.primary} onClick={() => navigate(draft.step + 1)}>{nextLabels[draft.step]} <ArrowRight size={17} /></button> : <button onClick={() => setPreview(true)}><Eye size={17} /> Ver texto completo</button>}</div>{draft.step === 0 && <p className={styles.small}>Pode continuar e voltar depois. Nenhuma experiência pessoal ou testemunho é obrigatório.</p>}</>}
+          {preview && !card && <div className={styles.actions}><ExportActions title={draft.title} body={body} /></div>}
+          {card ? cardView : preview ? <><span className={styles.eyebrow}>SEU TEXTO, POR INTEIRO</span><h1 ref={heading} tabIndex={-1}>Minha mensagem</h1><p className={styles.lead}>Apenas o texto escrito entra aqui. Ideias e referências ficam nas suas anotações.</p><article className={styles.preview}>{text || 'Escreva seu primeiro parágrafo em Escrever a abertura. Ele aparecerá aqui imediatamente.'}</article><div className={styles.actions}><button disabled={!hasBody} onClick={copy}><Copy size={17} /> Copiar texto</button><button disabled={!hasBody} onClick={() => setCard(true)}><ListChecks size={17} /> Cartão de tópicos</button><button onClick={() => navigate(1)}><Feather size={17} /> Continuar escrevendo</button></div></> : <><span className={styles.eyebrow}>ETAPA {draft.step + 1} DE 4</span><h1 ref={heading} tabIndex={-1}>{steps[draft.step]}</h1><p className={styles.lead}>{subtitles[draft.step]}</p><div className={styles.form}>{content}</div><div className={styles.navigation}><button disabled={draft.step === 0} onClick={() => navigate(draft.step - 1)}><ArrowLeft size={17} /> Voltar</button>{draft.step < 3 ? <button className={styles.primary} onClick={() => navigate(draft.step + 1)}>{nextLabels[draft.step]} <ArrowRight size={17} /></button> : <button onClick={() => setPreview(true)}><Eye size={17} /> Ver texto completo</button>}</div>{draft.step === 0 && <p className={styles.small}>Pode continuar e voltar depois. Nenhuma experiência pessoal ou testemunho é obrigatório.</p>}</>}
           {notice && <p role="status" className={styles.notice}>{notice}</p>}
         </main>
         <aside className={styles.support} aria-label="Discurso em construção">
@@ -249,8 +266,8 @@ export default function WritingStudio() {
         </aside>
       </div>
     </>}
-    {editing && draft && draft.model.id === 'discurso-guiado' && <OpeningCompanion key={draft.id} topic={draft.topic} stage={rehearsing ? 5 : preview ? 4 : draft.step} />}
-    <article className={styles.printDocument}>{draft?.title.trim() && <h1>{draft.title.trim()}</h1>}<div>{body}</div></article>
+    {editing && draft && draft.model.id === 'discurso-guiado' && <OpeningCompanion key={draft.id} topic={draft.topic} stage={rehearsing ? 5 : preview || card ? 4 : draft.step} />}
+    <article className={styles.printDocument}>{draft?.title.trim() && <h1>{draft.title.trim()}</h1>}{card ? <ol>{cues.map(item => <li key={item.id}><small>{item.title}{item.suggestedSeconds !== undefined && ` · ${formatDuration(item.suggestedSeconds)}`}</small>{item.cue}</li>)}</ol> : <div>{body}</div>}</article>
     <footer className={styles.footer}>StructFlow · Clareza para suas ideias. Espaço para sua voz.<span>Protótipo · dados neste navegador · sem IA</span></footer>
   </div>;
 }
