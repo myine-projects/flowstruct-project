@@ -54,6 +54,22 @@ export type Draft = {
 };
 
 export function newId() { return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`; }
+export function transitionHelp(draft: Draft, sectionId: string) {
+  if (draft.imported !== null || draft.model.id !== 'discurso-guiado') return null;
+  const index = draft.sections.findIndex(section => section.id === sectionId);
+  const next = index >= 0 ? draft.sections[index + 1] : undefined;
+  if (!next) return null;
+  const examples: Record<string, { tip: string; example: string }> = {
+    'point-1': { tip: 'Apresente a referência que vai ajudar a desenvolver o assunto. Depois de citá-la, explique o que ela ensina e como se relaciona com sua mensagem.', example: 'Para pensar sobre a oração em nossas decisões, podemos começar com uma orientação encontrada nas escrituras.' },
+    'point-2': { tip: 'Mostre o que a próxima ideia acrescenta. Se trouxer outra referência, explique a relação entre elas.', example: 'Além de pensar em quando orar, podemos refletir sobre o que buscamos ao conversar com Deus.' },
+    story: { tip: 'Apresente a situação como uma forma de compreender o ensinamento. Depois da história, explique sua ligação com o tema.', example: 'Podemos entender melhor essa ideia imaginando uma situação do dia a dia.' },
+    application: { tip: sectionId === 'story' ? 'Diga o que a história ilustra antes de propor uma atitude prática.' : 'Passe da explicação para uma atitude concreta que quem ouve possa considerar.', example: sectionId === 'story' ? 'Essa situação ilustra como a oração pode acompanhar uma decisão. Como podemos dar espaço a ela na nossa rotina?' : 'Como podemos levar esse ensinamento para a rotina? Um começo é reservar um momento para orar sobre nossas decisões.' },
+    closing: { tip: 'Retome a ideia principal que já desenvolveu e prepare o encerramento, sem abrir outro assunto.', example: 'Ao pensar nessas possibilidades, podemos retomar a ideia central: dar espaço à oração nas decisões do dia a dia.' },
+  };
+  const help = examples[next.id] ?? { tip: 'Identifique o que os dois trechos têm em comum e apresente o que a próxima parte acrescenta. Adapte a ligação à ordem que você escolheu.', example: 'Essa ideia nos leva a outra pergunta: como ela aparece nas nossas escolhas diárias?' };
+  return { nextTitle: next.title || 'Próxima parte', ...help };
+}
+
 export type SpeechStructure = { name: string; minutes: number; sections: Draft['sections'] };
 
 export function suggestStructure(value: string): SpeechStructure | null {
@@ -121,6 +137,10 @@ export function draftText(draft: Draft): string {
   return [draft.title.trim(), body].filter(Boolean).join('\n\n');
 }
 export function wordCount(text: string) { return text.trim() ? text.trim().split(/\s+/u).length : 0; }
+export function estimateSeconds(text: string, pace: number): number {
+  if (!Number.isFinite(pace) || pace <= 0) return 0;
+  return Math.ceil(wordCount(text) * 60 / pace);
+}
 export function safeUrl(value: string) {
   try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? url.href : null; } catch { return null; }
 }

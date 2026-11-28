@@ -7,7 +7,7 @@ import { useRouter } from 'next/router';
 
 function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter();
-  if (router.pathname === '/preparar') return <Component {...pageProps} />;
+  if (['/preparar', '/', '/meus-discursos'].includes(router.pathname)) return <Component key={router.asPath.split('#')[0]} {...pageProps} />;
   return (
     <div >
       <AuthProvider>

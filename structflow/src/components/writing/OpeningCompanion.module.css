@@ -1,0 +1,20 @@
+.dock { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40; width: min(350px, calc(100vw - 32px)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.dock > * { pointer-events: auto; }
+.companion { width: 100%; max-height: min(65dvh, 560px); overflow-y: auto; overscroll-behavior: contain; padding: 18px; border: 1px solid var(--sf-line); border-radius: 18px; background: var(--sf-soft); box-shadow: 0 8px 32px #172d5026; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.dock button.launcher { border-radius: 28px; background: var(--sf-primary); color: white; border-color: var(--sf-primary); box-shadow: 0 4px 16px #172d5026; }
+.dock button.launcher:hover { background: var(--sf-primary-hover); }
+.header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.avatar { display: grid; place-items: center; width: 54px; height: 54px; flex-shrink: 0; color: var(--sf-primary); background: #fff; border: 1px solid var(--sf-line); border-radius: 18px 18px 6px 18px; }
+.header strong { flex: 1; }
+.header button { padding: 6px 9px; font-size: 12px; background: transparent; }
+.companion p { margin-bottom: 14px; }
+.companion .topic { font-size: 12px; color: var(--sf-muted); }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.choices button { font-size: 12px; }
+.choices button[aria-pressed=true] { background: var(--sf-primary); border-color: var(--sf-primary); color: white; }
+.choices button[aria-pressed=true]:hover { background: var(--sf-primary-hover); }
+.example { background: #fff; padding: 16px; border-radius: 9px; }
+.example blockquote { border-left: 3px solid var(--sf-accent-line); padding-left: 12px; margin: 12px 0 16px; font-family: Georgia, serif; }
+.example p:last-child { margin-bottom: 0; }
+.restore { margin-bottom: 18px; }
+@media (max-width: 480px) { .header { flex-wrap: wrap; gap: 8px; } .header strong { font-size: 13px; } .companion { padding: 14px; } .avatar { width: 42px; height: 42px; } }

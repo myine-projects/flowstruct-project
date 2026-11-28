@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "structflow-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "structflow", "run", "dev"],
+      "port": 3000
+    }
+  ]
+}

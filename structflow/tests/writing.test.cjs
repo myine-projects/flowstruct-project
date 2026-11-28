@@ -11,6 +11,41 @@ const moduleExports = {};
 vm.runInNewContext(compiled, { exports: moduleExports, URL });
 const { createDraft, draftText, readDraft, exampleDraft, essayModel, speechModel, safeUrl, wordCount, sectionStep, appendToSection, suggestStructure, applyStructure } = moduleExports;
 
+test('tempo de fala acompanha palavras, ritmo e trechos vazios', () => {
+  const text = Array(120).fill('palavra').join(' ');
+  assert.equal(moduleExports.estimateSeconds(text, 120), 60);
+  assert.equal(moduleExports.estimateSeconds(text, 80), 90);
+  assert.equal(moduleExports.estimateSeconds(text, 180), 40);
+  assert.equal(moduleExports.estimateSeconds(' \n\t ', 120), 0);
+  assert.equal(moduleExports.estimateSeconds('Uma palavra', 180), 1);
+  assert.equal(moduleExports.estimateSeconds(text, 0), 0);
+});
+
+test('ajuda de transição acompanha a ordem, os nomes e a remoção de partes sem alterar texto', () => {
+  const draft = applyStructure(createDraft(), suggestStructure('7'));
+  const before = JSON.stringify(draft);
+  assert.equal(moduleExports.transitionHelp(draft, 'point-1').nextTitle, draft.sections.find(s => s.id === 'story').title);
+  assert.equal(JSON.stringify(draft), before);
+  const story = draft.sections.find(s => s.id === 'story');
+  story.title = 'Minha situação';
+  draft.sections = [draft.sections[0], story, ...draft.sections.filter(s => !['opening', 'story'].includes(s.id))];
+  assert.equal(moduleExports.transitionHelp(draft, 'opening').nextTitle, 'Minha situação');
+  draft.sections = draft.sections.filter(s => s.id !== 'story');
+  assert.equal(moduleExports.transitionHelp(draft, 'opening').nextTitle, draft.sections[1].title);
+  assert.equal(moduleExports.transitionHelp(draft, draft.sections.at(-1).id), null);
+  assert.equal(moduleExports.transitionHelp(draft, 'missing'), null);
+});
+
+test('transições oferecem apoio a partes próprias e não dividem textos importados', () => {
+  const draft = createDraft();
+  draft.sections.splice(1, 0, { id: 'custom', title: 'Minha reflexão', prompt: '', text: 'Texto preservado.' });
+  assert.equal(moduleExports.transitionHelp(draft, 'opening').nextTitle, 'Minha reflexão');
+  assert.ok(moduleExports.transitionHelp(draft, 'opening').example);
+  assert.equal(draft.sections[1].text, 'Texto preservado.');
+  assert.equal(moduleExports.transitionHelp(createDraft(speechModel, 'Texto inteiro'), 'opening'), null);
+  assert.equal(moduleExports.transitionHelp(createDraft(essayModel), 'intro'), null);
+});
+
 test('preserva rascunho importado, incluindo quebras e caracteres, no ciclo de salvamento', () => {
   const original = '  Minha mensagem — fé\n\nUma segunda ideia.\n';
   const recovered = readDraft(JSON.stringify(createDraft(speechModel, original)));

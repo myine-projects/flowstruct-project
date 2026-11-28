@@ -1,0 +1,50 @@
+import { useEffect, useState } from 'react';
+import Head from 'next/head';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Draft } from '@/lib/writing';
+import { deleteSpeech, duplicateSpeech, loadSpeeches } from '@/lib/speechLibrary';
+import ExportActions from '@/components/writing/ExportActions';
+import styles from '@/components/writing/WritingStudio.module.css';
+
+export default function MySpeeches() {
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    function refresh() {
+      try { setDrafts(loadSpeeches(localStorage).drafts); setError(''); }
+      catch { setError('Não foi possível abrir os discursos. Os dados existentes foram preservados. Verifique se o armazenamento do navegador está disponível.'); }
+      setReady(true);
+    }
+    refresh(); window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, []);
+
+  function change(id: string, action: 'duplicate' | 'delete') {
+    if (action === 'delete' && !window.confirm('Excluir este discurso deste navegador? Esta ação não pode ser desfeita. Baixe o PDF antes se quiser guardar o texto.')) return;
+    try { setDrafts((action === 'delete' ? deleteSpeech(localStorage, id) : duplicateSpeech(localStorage, id)).drafts); setError(''); }
+    catch { setError('Não foi possível salvar a alteração. Seus discursos não foram removidos desta lista.'); }
+  }
+
+  return <div className={styles.studio}>
+    <Head><title>Meus discursos | StructFlow</title></Head>
+    <header className={styles.topbar}><Link href="/" aria-label="StructFlow — início"><Image src="/logoMain.png" alt="StructFlow" width={160} height={60} /></Link><Link href="/preparar">Preparar discurso</Link></header>
+    <main className={styles.speechLibrary}>
+      <span className={styles.eyebrow}>SEU ESPAÇO DE ESCRITA</span><h1>Meus discursos</h1>
+      <p className={styles.lead}>Guarde suas ideias e continue quando quiser. Os discursos ficam apenas neste navegador, inclusive em dispositivos compartilhados. Exporte uma cópia antes de limpar os dados do navegador.</p>
+      <div className={styles.actions}><Link href="/preparar?novo=1">Criar novo discurso →</Link><Link href="/dashboard1">Acessar discursos da versão anterior</Link></div>
+      {error && <p className={styles.notice} role="alert">{error}</p>}
+      {!ready ? <p role="status">Carregando discursos…</p> : !error && drafts.length === 0 ? <div className={styles.empty}><h2>Seu próximo discurso começa aqui.</h2><p>Crie um texto para vê-lo nesta lista.</p></div> : null}
+      <div className={styles.speechCards}>{[...drafts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(draft => {
+        const body = draft.imported ?? draft.sections.filter(section => section.text.trim()).map(section => section.text).join('\n\n');
+        return <article className={styles.section} key={draft.id}>
+          <h2>{draft.title.trim() || draft.topic.trim() || 'Discurso sem título'}</h2>
+          <p>{draft.topic.trim() || 'Tema ainda não escolhido'}</p>
+          <small>Última edição: {Number.isNaN(Date.parse(draft.updatedAt)) ? 'Data indisponível' : new Date(draft.updatedAt).toLocaleString('pt-BR')}</small>
+          <div className={styles.actions}><Link href={`/preparar?id=${encodeURIComponent(draft.id)}`}>Continuar escrevendo →</Link><button disabled={!!error} onClick={() => change(draft.id, 'duplicate')}>Duplicar</button><button disabled={!!error} onClick={() => change(draft.id, 'delete')}>Excluir</button><ExportActions title={draft.title} body={body} print={false} /></div>
+        </article>;
+      })}</div>
+    </main>
+  </div>;
+}

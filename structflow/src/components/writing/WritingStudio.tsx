@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Copy, Eye, Feather, FileText, Lightbulb, Mic, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import { createDraft, Draft, draftText, exampleDraft, library, newId, safeUrl, wordCount, sectionStep, appendToSection, formatDuration } from '@/lib/writing';
+import { createDraft, Draft, draftText, exampleDraft, library, newId, safeUrl, wordCount, sectionStep, appendToSection, formatDuration, transitionHelp } from '@/lib/writing';
 import StructureSuggestion from './StructureSuggestion';
+import OpeningCompanion from './OpeningCompanion';
+import PartTiming from './PartTiming';
+import ExportActions from './ExportActions';
 import { useWritingDraft } from '@/hooks/useWritingDraft';
 import styles from './WritingStudio.module.css';
 
@@ -66,17 +70,19 @@ export default function WritingStudio() {
   const [pace, setPace] = useState(120);
   const heading = useRef<HTMLHeadingElement>(null);
   const text = draft ? draftText(draft) : '';
-  const words = wordCount(text);
+  const body = draft ? draft.imported ?? draft.sections.filter(section => section.text.trim()).map(section => section.text).join('\n\n') : '';
+  const words = wordCount(body);
   const currentSections = draft?.sections.filter(section => sectionStep(draft, section.id) === draft.step) ?? [];
   const target = currentSections.find(section => section.id === targetSection)?.id ?? currentSections[0]?.id ?? '';
   const hasBody = !!draft && (draft.imported !== null ? !!draft.imported.trim() : draft.sections.some(section => section.text.trim()));
 
 
   useEffect(() => { if (editing) heading.current?.focus(); }, [editing, draft?.step, preview]);
+  useEffect(() => { if (ready && new URLSearchParams(window.location.search).has('id')) setEditing(true); }, [ready]);
 
   function start(imported: string | null = null) {
-    if (draft && !demo && !window.confirm('Começar um novo discurso substituirá seu rascunho neste navegador. Copiou o que deseja guardar?')) return;
-    open(createDraft(undefined, imported)); setEditing(true); setImporting(false); setPreview(false); setNotice('');
+    if (!open(createDraft(undefined, imported))) return;
+    setEditing(true); setImporting(false); setPreview(false); setNotice('');
   }
   function set(key: keyof Draft, value: string) { update(d => ({ ...d, [key]: value })); }
   function navigate(step: number) { update(d => ({ ...d, step, flowVersion: 2 })); setPreview(false); setNotice(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -116,8 +122,16 @@ export default function WritingStudio() {
   }
 
   const writingFields = draft && <>
+    <details className={styles.details}>
+      <summary>Tempo do discurso e ritmo de fala</summary>
+      <p><strong>Texto completo: {formatDuration(Math.ceil(words * 60 / pace))} de leitura estimada</strong>{draft.minutes && ` · Tempo disponível: ${draft.minutes} min`}</p>
+      <label className={styles.field}><span>Ritmo estimado: {pace} palavras por minuto</span><input type="range" min="80" max="180" step="10" value={pace} onChange={e => setPace(Number(e.target.value))} /></label>
+      <p>As estimativas acompanham o texto e o ritmo escolhido. Pausas e a forma de falar mudam a duração; confirme no ensaio. O título não entra na contagem.</p>
+      {draft.structureMinutes !== undefined && String(draft.structureMinutes) !== draft.minutes && <p>Os tempos por parte seguem a estrutura de {draft.structureMinutes} minutos aplicada anteriormente. Para redistribuí-los, volte a Tema e tempo e aplique a nova sugestão.</p>}
+      {draft.imported !== null ? <PartTiming text={draft.imported} pace={pace} /> : <ul className={styles.timingList}>{draft.sections.map(section => <li key={section.id}><h3>{section.title || 'Parte sem nome'}</h3><PartTiming text={section.text} pace={pace} suggestedSeconds={section.suggestedSeconds} /></li>)}</ul>}
+    </details>
     <div className={styles.destination}><Feather size={18} /><div><strong>Este trecho entra no seu discurso</strong><p>Escreva como se estivesse falando. Sua resposta já é o texto; não há uma etapa de geração depois.</p></div></div>
-    {draft.step === 1 && <details className={styles.details}><summary>Uma sugestão para começar (opcional)</summary><p>Você pode explicar por que escolheu esse assunto. Escreva diretamente no campo do discurso abaixo.</p><blockquote>Exemplo sobre oração: “Hoje quero falar sobre oração e como ela pode fazer parte do nosso dia a dia.”</blockquote><p>Se fizer sentido para você, complete com suas palavras: “Hoje quero falar sobre este assunto porque…”.</p></details>}
+    {draft.step === 1 && draft.imported !== null && <details className={styles.details}><summary>Uma sugestão para começar (opcional)</summary><p>Você pode explicar por que escolheu esse assunto. Revise o início do seu texto no campo abaixo.</p><blockquote>Exemplo sobre oração: “Hoje quero falar sobre oração e como ela pode fazer parte do nosso dia a dia.”</blockquote></details>}
     {draft.imported !== null ? <>
       <p className={styles.muted}>Seu rascunho permanece inteiro. {draft.step === 1 ? 'Revise o começo para apresentar o assunto.' : draft.step === 2 ? 'Desenvolva os argumentos no corpo do texto.' : 'Revise o fechamento e prepare-se para ensaiar.'}</p>
       <Field label="Meu texto completo" value={draft.imported} onChange={v => set('imported', v)} multiline rows={16} hint="Tudo que você escreve aqui aparece no discurso." />
@@ -125,12 +139,24 @@ export default function WritingStudio() {
       {currentSections.map(section => {
         const index = draft.sections.findIndex(item => item.id === section.id);
         const help = draft.model.id === 'discurso-guiado' ? exampleHelp[section.id] : undefined;
+        const transition = transitionHelp(draft, section.id);
         return <section className={styles.section} key={section.id} aria-label={section.title}>
           <div className={styles.row}><h2>{section.title}</h2><button aria-label={`Remover ${section.title}`} onClick={() => removeSection(section.id)}><Trash2 size={16} /></button></div>
           {section.suggestedSeconds !== undefined && <span className={styles.timeHint}>Tempo sugerido para esta parte: {formatDuration(section.suggestedSeconds)}</span>}
           <p className={styles.writingQuestion}>{draft.structureMinutes ? section.prompt : draft.model.sections.find(part => part.id === section.id)?.prompt ?? section.prompt}</p>
           {help && <details className={styles.details} open={demo ? true : undefined}><summary>Veja como uma resposta vira texto</summary><span className={styles.eyebrow}>1 · PERGUNTA DE APOIO</span><p>{help.question}</p><span className={styles.eyebrow}>2 · RESPOSTA JÁ ESCRITA COMO PARÁGRAFO</span><blockquote>{help.answer}</blockquote><span className={styles.eyebrow}>3 · ONDE ENTRA</span><p>Esse parágrafo forma a parte “{section.title}” do discurso. {help.purpose}</p><small>Exemplo editorial sobre oração. Escreva abaixo a sua própria versão.</small></details>}
           <Field label={`Texto de ${section.title || 'esta parte'}`} value={section.text} onChange={v => update(d => ({ ...d, sections: d.sections.map(item => item.id === section.id ? { ...item, text: v } : item) }))} multiline rows={7} hint="Este campo é o discurso. A prévia acompanha o que você escrever." />
+          <PartTiming text={section.text} pace={pace} suggestedSeconds={section.suggestedSeconds} />
+          <small>Estimativa a {pace} palavras/min. Ajuste em “Tempo do discurso e ritmo de fala”. Pausas podem aumentar a duração.</small>
+          {transition && <details className={styles.details}>
+            <summary>Como conectar com a próxima parte?</summary>
+            <p><strong>{section.title || 'Esta parte'} → {transition.nextTitle}</strong></p>
+            <p>{transition.tip}</p>
+            <small>Exemplo sobre oração — adapte ao seu tema e ao que escreveu:</small>
+            <blockquote>{transition.example}</blockquote>
+            <p>Se fizer sentido, escreva uma ligação no final deste trecho ou no começo do próximo. Não precisa repetir a frase nos dois lugares.</p>
+            <small>A sugestão segue a ordem atual das partes. Ela não é inserida automaticamente no discurso.</small>
+          </details>}
           <details className={styles.details}><summary>Ajustar nome e posição desta parte</summary><Field label="Nome da parte" value={section.title} onChange={v => update(d => ({ ...d, sections: d.sections.map(item => item.id === section.id ? { ...item, title: v } : item) }))} /><Reorder index={index} count={draft.sections.length} onMove={direction => update(d => ({ ...d, sections: move(d.sections, index, direction) }))} /><small>A prévia respeita a ordem escolhida. A parte continua na mesma etapa de edição.</small></details>
         </section>;
       })}
@@ -185,18 +211,17 @@ export default function WritingStudio() {
       <h2 className={styles.subheading}>Agora, revise e ensaie</h2>
 
       <div className={styles.metrics}><div><strong>{words}</strong><span>palavras no texto</span></div><div><strong>{words ? (words / pace).toFixed(1).replace('.', ',') : '0'} min</strong><span>estimativa de leitura</span></div><div><strong>{draft.minutes || '—'}</strong><span>minutos disponíveis</span></div></div>
-      <label className={styles.field}><span>Ritmo estimado: {pace} palavras por minuto</span><input type="range" min="80" max="180" step="10" value={pace} onChange={e => setPace(Number(e.target.value))} /></label>
       <p className={styles.muted}>A estimativa é ajustável e não considera todas as pausas. Use o cronômetro para conhecer seu ritmo.</p>
       <div className={styles.note}><h3>Antes de ensaiar</h3><ul className={styles.checks}><li>{hasBody ? 'Há texto para revisar.' : 'Seu texto ainda está vazio. Volte à etapa Escrever a abertura para começar.'}</li>{draft.imported === null && draft.sections.some(s => !s.text.trim()) && <li>Existem partes vazias. Você pode preenchê-las ou removê-las.</li>}{draft.references.some(r => !r.checkedAt) && <li>Confira a autoria e a localização das referências que você adicionou.</li>}{draft.minutes && Number(draft.minutes) > 0 && words / pace > Number(draft.minutes) && <li>A estimativa ultrapassa o tempo disponível. Considere encurtar e ensaiar.</li>}</ul></div>
       <div className={styles.note}><h3>Perguntas para sua revisão</h3><ul className={styles.checks}>{draft.model.review.map(item => <li key={item}>{item}</li>)}</ul><small>Estas perguntas orientam sua reflexão; não são uma nota ou validação doutrinária.</small></div>
-      <div className={styles.actions}><button className={styles.primary} disabled={!hasBody} onClick={() => setRehearsing(true)}><Mic size={18} /> Abrir modo de ensaio</button><button disabled={!hasBody} onClick={copy}><Copy size={17} /> Copiar texto</button></div>
+      <div className={styles.actions}><button className={styles.primary} disabled={!hasBody} onClick={() => setRehearsing(true)}><Mic size={18} /> Abrir modo de ensaio</button><button disabled={!hasBody} onClick={copy}><Copy size={17} /> Copiar texto</button><ExportActions title={draft.title} body={body} /></div>
 
     </>}
   </>;
 
   return <div className={styles.studio}>
     <Head><title>Preparar minha mensagem | StructFlow</title><meta name="description" content="Encontre sua mensagem, organize suas ideias e prepare seu discurso, uma etapa de cada vez." /></Head>
-    <header className={styles.topbar}><Link href="/" className={styles.brand}><span><Feather size={22} /></span>StructFlow<span className={styles.prototype}>LAB</span></Link><span className={styles.localBadge}>Seu espaço de escrita</span><Link href="/create" className={styles.oldEditor}>Editor anterior ↗</Link></header>
+    <header className={styles.topbar}><Link href="/" aria-label="StructFlow — início"><Image src="/logoMain.png" alt="StructFlow" width={160} height={60} /></Link><Link href="/meus-discursos">Meus discursos</Link><Link href="/create" className={styles.oldEditor}>Editor anterior ↗</Link></header>
     {!ready ? <p className={styles.loading}>Preparando seu espaço…</p> : !editing || !draft ? <main className={styles.landing}>
       <div className={styles.intro}><span className={styles.eyebrow}>UMA IDEIA. SUA VOZ. UMA MENSAGEM.</span><h1>Você tem algo<br />a compartilhar.</h1><p>Vamos encontrar as palavras juntos. Escolha um tema e já escreva a abertura. Depois, desenvolva suas ideias e veja seu discurso crescer, parágrafo por parágrafo.</p><div className={styles.actions}><button className={styles.primary} onClick={() => start()}>Começar meu discurso <ArrowRight size={18} /></button>{draft && <button onClick={() => setEditing(true)}>Continuar meu rascunho</button>}</div><div className={styles.textActions}><button onClick={() => setImporting(!importing)}>Já tenho um rascunho</button><button onClick={() => { open(exampleDraft(), true); setEditing(true); }}>Explorar um exemplo</button></div><p className={styles.small}>Sem login. Salvo apenas neste navegador, inclusive em dispositivos compartilhados.</p></div>
       <div className={styles.journeyCard}><div className={styles.row}><BookOpen size={25} /><span className={styles.eyebrow}>DO TEMA AO ENSAIO</span></div><h2>Um passo de cada vez.</h2><p>Você traz suas ideias.<br />A estrutura ajuda a dar forma.</p><ol>{steps.map((step, i) => <li key={step}><span>{i + 1}</span>{step}{i === 3 && <Mic size={16} />}</li>)}</ol><small>Uma estrutura para adaptar, não uma fórmula para seguir.</small></div>
@@ -208,6 +233,7 @@ export default function WritingStudio() {
       <div className={styles.layout}>
         <nav className={styles.steps} aria-label="Etapas de preparação"><span className={styles.eyebrow}>{draft.model.name}</span>{steps.map((step, i) => <button key={step} aria-current={draft.step === i && !preview ? 'step' : undefined} onClick={() => navigate(i)}><span>{i + 1}</span>{step}</button>)}<div className={styles.sidebarNote}><Feather size={24} /><p>A melhor mensagem tem a sua voz.</p><small>Você pode voltar e mudar qualquer parte.</small></div></nav>
         <main className={styles.editor}>
+          {preview && <div className={styles.actions}><ExportActions title={draft.title} body={body} /></div>}
           {preview ? <><span className={styles.eyebrow}>SEU TEXTO, POR INTEIRO</span><h1 ref={heading} tabIndex={-1}>Minha mensagem</h1><p className={styles.lead}>Apenas o texto escrito entra aqui. Ideias e referências ficam nas suas anotações.</p><article className={styles.preview}>{text || 'Escreva seu primeiro parágrafo em Escrever a abertura. Ele aparecerá aqui imediatamente.'}</article><div className={styles.actions}><button disabled={!hasBody} onClick={copy}><Copy size={17} /> Copiar texto</button><button onClick={() => navigate(1)}><Feather size={17} /> Continuar escrevendo</button></div></> : <><span className={styles.eyebrow}>ETAPA {draft.step + 1} DE 4</span><h1 ref={heading} tabIndex={-1}>{steps[draft.step]}</h1><p className={styles.lead}>{subtitles[draft.step]}</p><div className={styles.form}>{content}</div><div className={styles.navigation}><button disabled={draft.step === 0} onClick={() => navigate(draft.step - 1)}><ArrowLeft size={17} /> Voltar</button>{draft.step < 3 ? <button className={styles.primary} onClick={() => navigate(draft.step + 1)}>{nextLabels[draft.step]} <ArrowRight size={17} /></button> : <button onClick={() => setPreview(true)}><Eye size={17} /> Ver texto completo</button>}</div>{draft.step === 0 && <p className={styles.small}>Pode continuar e voltar depois. Nenhuma experiência pessoal ou testemunho é obrigatório.</p>}</>}
           {notice && <p role="status" className={styles.notice}>{notice}</p>}
         </main>
@@ -223,6 +249,8 @@ export default function WritingStudio() {
         </aside>
       </div>
     </>}
+    {editing && draft && draft.model.id === 'discurso-guiado' && <OpeningCompanion key={draft.id} topic={draft.topic} stage={rehearsing ? 5 : preview ? 4 : draft.step} />}
+    <article className={styles.printDocument}>{draft?.title.trim() && <h1>{draft.title.trim()}</h1>}<div>{body}</div></article>
     <footer className={styles.footer}>StructFlow · Clareza para suas ideias. Espaço para sua voz.<span>Protótipo · dados neste navegador · sem IA</span></footer>
   </div>;
 }

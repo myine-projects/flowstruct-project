@@ -3,6 +3,14 @@
 @tailwind utilities;
 
 :root {
+  --sf-primary: #2563eb;
+  --sf-primary-hover: #1d4ed8;
+  --sf-ink: #172d50;
+  --sf-muted: #526680;
+  --sf-line: #d6e1f0;
+  --sf-background: #f7f9fd;
+  --sf-soft: #edf3ff;
+  --sf-accent-line: #91b3ee;
   --background: #f3f4f6; /* Cinza claro */
   --foreground: #111827; /* Cinza escuro quase preto */
 }

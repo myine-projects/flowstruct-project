@@ -56,4 +56,40 @@ O ambiente não disponibilizou navegador conectado para executar a inspeção vi
 
 Em 17/10/2026, os dez testes de dados passaram, incluindo quatro novos casos para migração de etapas, identificação de partes reordenadas, inserção explícita de anotações e preservação de rascunhos importados. TypeScript, lint e build passaram; o novo percurso resultou em 151 kB de JavaScript inicial. A inspeção visual continua pendente por ausência de navegador conectado.
 
+### Meus discursos
+
+A rota `/meus-discursos` lista discursos locais por última edição e permite criar, continuar, duplicar, excluir com confirmação e baixar PDF individualmente. Não há sincronização entre dispositivos nem integração com os registros antigos do Supabase; o acesso à versão anterior permanece separado.
+
+`structflow.discourses.v1` armazena a coleção e o identificador ativo. Na primeira leitura, o rascunho de `structflow.preparar.v1` é validado e copiado para a coleção. A chave antiga é mantida como cópia de segurança e não é relida depois que a coleção existe, mesmo vazia. Coleções inválidas e falhas de armazenamento interrompem operações sem sobrescrever o conteúdo existente.
+
+Criar outro discurso guarda o atual antes de abrir o novo. Duplicar gera um identificador independente e preserva estrutura e texto. O modo de exemplo permanece separado. Alterações no mesmo discurso por outra aba pausam o salvamento para evitar substituir a outra versão. O título e o texto continuam disponíveis para exportar.
+
+Logo original `logoMain.png` restaurada na home, no preparador e em Meus discursos. Testes cobrem migração única, exclusão sem reaparecimento, independência das cópias e falhas de gravação. Conferência visual e teste interativo no navegador permanecem pendentes.
+
+### Download em PDF e impressão
+
+“Ver texto completo” e a etapa final oferecem Baixar PDF e Imprimir. Ambos usam somente título e corpo, na ordem atual das partes; anotações, referências não inseridas, exemplos e controles não entram. Textos importados mantêm o corpo integral. Os botões ficam desabilitados sem texto.
+
+O PDF é gerado no navegador com a dependência existente `@react-pdf/renderer`, carregada somente ao solicitar o download. Usa A4, margens, texto com quebra entre páginas e numeração no rodapé; falhas permitem tentar novamente ou imprimir. A impressão abre o diálogo do navegador com uma folha limpa via CSS de impressão. Cabeçalhos e rodapés adicionados pelo navegador podem ser desmarcados nesse diálogo.
+
+Verificação: geração de um PDF longo com acentos em memória passou. Conferência visual do PDF e do diálogo de impressão continua pendente por ausência de navegador conectado. Exportação para Word ainda não está implementada.
+
+### Tempo por parte
+
+Abaixo de cada campo, a duração estimada usa o número de palavras e o ritmo selecionado (80–180 palavras/minuto, inicialmente 120). Quando existe tempo sugerido, mostra a diferença e orienta a revisar repetições ou aprofundar explicação e aplicação, sem exigir preencher o tempo. Trechos vazios são identificados sem recomendação de aumentar texto.
+
+O painel “Tempo do discurso e ritmo de fala” reúne todas as partes na ordem atual e permite ajustar o ritmo durante qualquer etapa de escrita. Textos importados recebem uma única estimativa. O título é excluído da contagem de fala. Se a duração desejada mudou desde a aplicação da estrutura, o painel informa que os tempos sugeridos ainda pertencem à estrutura anterior. As estimativas não substituem o ensaio e não contabilizam pausas.
+
+### Ligações entre as partes
+
+Cada parte com uma sucessora oferece a ajuda recolhível “Como conectar com a próxima parte?”, abaixo do campo de escrita. Ela mostra os nomes dos trechos na ordem atual, uma orientação e um exemplo editorial sobre oração para adaptar. Reordenar, renomear ou remover partes atualiza a ligação; a última parte não oferece uma transição. Partes próprias recebem uma orientação geral. Nenhuma frase é inserida automaticamente. Textos importados permanecem inteiros, sem transições artificiais entre seções.
+
+### Companheiro de escrita — painel na borda
+
+Um pequeno robô acompanha todas as etapas de preparação do discurso em um painel fixo no canto inferior direito, incluindo revisão e ensaio. As perguntas e os caminhos de ajuda mudam conforme a etapa, com orientações prontas, sem IA. Na abertura, o botão “Me ajuda a começar” revela três caminhos: pergunta, situação ou apresentação direta do tema. Os exemplos são identificados como exemplos sobre oração para adaptar; escolher um caminho não altera o discurso.
+
+É possível recolher o painel, mantendo o botão do robô visível na borda, e abri-lo novamente. Essa preferência fica na chave local `structflow.companion.hidden`, separada do rascunho, e é respeitada ao mudar de etapa. Escape também recolhe o painel e devolve o foco ao botão. Textos importados recebem o apoio mantendo a edição integral. O campo de escrita e a navegação permanecem disponíveis sem interagir com o personagem. Em telas pequenas, o painel tem altura limitada e rolagem própria.
+
+Conferência visual pendente: testar os três caminhos, recolher a ajuda, ocultar/mostrar, recarregar para conferir a preferência e navegar por teclado em celular e desktop. Confirmar que nenhuma escolha insere ou substitui texto.
+
 Não publicar como versão integrada antes de validar autenticação, RLS, isolamento por conta e migração dos rascunhos conforme o documento de escopo.

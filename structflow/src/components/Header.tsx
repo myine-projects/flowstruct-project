@@ -73,7 +73,7 @@ export default function Header() {
             <FaBook className="mr-2" />
             Guia
           </Link>
-          <Link href="/create" className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]">
+          <Link href="/preparar" className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]">
             <FaEdit className="mr-2" />
             Criar Discurso
           </Link>
@@ -148,7 +148,7 @@ export default function Header() {
               Guia
             </Link>
             <Link
-              href="/create"
+              href="/preparar"
               className="flex items-center text-gray-800 hover:text-blue-600 text-[14px]"
               onClick={() => setIsMobileMenuOpen(false)}
             >
