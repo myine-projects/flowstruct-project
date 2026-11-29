@@ -8,9 +8,46 @@ export type WritingModel = {
   ideaPrompts: string[];
   sections: { id: string; title: string; prompt: string }[];
   review: string[];
+  text?: Partial<ModelText>;
 };
 
+// Textos da interface que mudam conforme o tipo de texto. O que um modelo não
+// define vem do discurso (falado) ou da redação (escrita).
+export type ModelText = {
+  group: 'Igreja' | 'Estudos';
+  description: string;
+  spoken: boolean; // tem tempo, ensaio e cartão de tópicos
+  my: string; your: string; inYour: string;
+  steps: string[]; subtitles: string[]; next: string[];
+  topicLabel: string; topicHint: string; topics: string[];
+  titleLabel: string; titleHint: string;
+  writeTip: string;
+  guide: string[]; // regras para lembrar na revisão
+};
+const spokenText: ModelText = {
+  group: 'Igreja', description: '', spoken: true, my: 'meu discurso', your: 'seu discurso', inYour: 'no seu discurso',
+  steps: ['Tema e tempo', 'Escrever a abertura', 'Desenvolver as ideias', 'Concluir e ensaiar'],
+  subtitles: ['Conte sobre o que vai falar. No próximo passo, você já escreve o primeiro parágrafo.', 'Ao terminar aqui, você terá o começo do seu discurso.', 'Explique uma ideia de cada vez. Cada resposta abaixo já faz parte do texto.', 'Escreva o fechamento, releia sua mensagem e pratique em voz alta.'],
+  next: ['Escrever meu primeiro parágrafo', 'Desenvolver minha mensagem', 'Escrever a conclusão'],
+  topicLabel: 'Qual é o tema do seu discurso?', topicHint: 'Pode ser o tema que você recebeu ou um assunto que escolheu.', topics: ['Oração', 'Fé', 'Serviço', 'Gratidão'],
+  titleLabel: 'Título (opcional)', titleHint: 'Você pode escolher depois. O título aparece no texto completo.',
+  writeTip: 'Escreva como se estivesse falando. Sua resposta já é o texto; não há uma etapa de geração depois.', guide: [],
+};
+const writtenText: ModelText = {
+  group: 'Estudos', description: '', spoken: false, my: 'minha redação', your: 'sua redação', inYour: 'na sua redação',
+  steps: ['Tema', 'Introdução', 'Desenvolvimento', 'Conclusão e revisão'],
+  subtitles: ['Anote o tema exatamente como foi proposto. No próximo passo, você escreve a introdução.', 'Apresente o tema e deixe clara a posição que vai defender.', 'Um argumento por parágrafo, cada um com seu fundamento.', 'Feche o texto e confira os critérios antes de passar a limpo.'],
+  next: ['Escrever a introdução', 'Escrever o desenvolvimento', 'Escrever a conclusão'],
+  topicLabel: 'Qual é o tema da redação?', topicHint: 'Copie a frase-tema da proposta. Se estiver treinando, use o tema de uma prova anterior.', topics: [],
+  titleLabel: 'Título (opcional)', titleHint: 'Só use título se a prova pedir ou permitir. Ele aparece no texto completo.',
+  writeTip: 'Escreva em linguagem formal, na terceira pessoa. O que você escreve aqui já é o parágrafo da redação.', guide: [],
+};
+export function modelText(model: WritingModel): ModelText {
+  return { ...(model.text?.spoken === false ? writtenText : spokenText), ...model.text };
+}
+
 export const speechModel: WritingModel = {
+  text: { description: 'Para a reunião sacramental, de 5 a 15 minutos, com roteiro sugerido pelo tempo.' },
   id: 'discurso-guiado', version: 1, name: 'Discurso religioso',
   messagePrompt: 'Para terminar, qual ideia do seu discurso você quer reforçar?',
   ideaPrompts: ['Algo que aprendi', 'Uma pergunta que quero explorar', 'Uma experiência que quero compartilhar', 'Uma aplicação para o dia a dia', 'Outra ideia'],
@@ -34,7 +71,236 @@ export const essayModel: WritingModel = {
     { id: 'conclusion', title: 'Conclusão', prompt: 'Retome sua posição à luz dos argumentos apresentados.' },
   ],
   review: ['Minha tese está clara?', 'As evidências sustentam os argumentos?', 'A conclusão decorre do desenvolvimento?'],
+  text: { spoken: false },
 };
+
+export const briefModel: WritingModel = {
+  id: 'mensagem-breve', version: 1, name: 'Mensagem breve',
+  messagePrompt: 'Que ideia simples fica para quem ouviu?',
+  ideaPrompts: ['Uma escritura ou citação', 'Uma situação do dia a dia', 'Um convite simples', 'Outra ideia'],
+  sections: [
+    { id: 'start', title: 'Ponto de partida', prompt: 'Que escritura, citação ou situação você quer usar para começar? Identifique a fonte e apresente-a em uma ou duas frases.' },
+    { id: 'teaching', title: 'O que ela ensina', prompt: 'O que você entende desse ponto de partida? Explique com suas palavras, em poucas frases.' },
+    { id: 'takeaway', title: 'Para levar', prompt: 'Que ideia ou convite simples fica para quem ouviu? Uma ou duas frases bastam.' },
+  ],
+  review: ['Cabe em dois ou três minutos?', 'Fiquei em uma única ideia?', 'Identifiquei a fonte da escritura ou citação?', 'Este texto soa como eu falaria?'],
+  text: {
+    description: 'Pensamento espiritual de 2 a 3 minutos para abrir uma reunião, a noite familiar ou uma aula.', my: 'minha mensagem', your: 'sua mensagem', inYour: 'na sua mensagem',
+    steps: ['Tema e tempo', 'Ponto de partida', 'O que ela ensina', 'Para levar e ensaiar'],
+    subtitles: ['Conte sobre o que vai falar. Uma mensagem breve trata de uma ideia só.', 'Comece por uma escritura, uma citação ou uma situação.', 'Explique com suas palavras o que você entende.', 'Deixe uma ideia simples e pratique em voz alta.'],
+    next: ['Escrever o ponto de partida', 'Explicar o que ela ensina', 'Escrever o fechamento'],
+    topicLabel: 'Qual é o tema da sua mensagem?',
+  },
+};
+
+export const testimonyModel: WritingModel = {
+  id: 'testemunho', version: 1, name: 'Testemunho',
+  messagePrompt: 'Como você quer concluir, com suas palavras?',
+  ideaPrompts: ['Uma verdade em que acredito', 'Uma experiência que me ajudou', 'Algo pelo qual sou grato', 'Outra ideia'],
+  sections: [
+    { id: 'truth', title: 'Do que quero testificar', prompt: 'Que verdade do evangelho você quer afirmar? Diga com suas palavras, de forma simples.' },
+    { id: 'experience', title: 'Como passei a saber', prompt: 'Há uma experiência curta que ajudou você a saber disso? Conte só o que se sentir à vontade para compartilhar. Esta parte é opcional.' },
+    { id: 'ending', title: 'Encerramento', prompt: 'Como você quer concluir? Escreva do jeito que você costuma dizer.' },
+  ],
+  review: ['Está breve e direto?', 'Falei do que eu mesmo sei e sinto?', 'Contei apenas o que me sinto à vontade para compartilhar?', 'Este texto soa como eu falaria?'],
+  text: {
+    description: 'Para organizar o que você quer dizer na reunião de jejum e testemunho. As palavras são suas.', my: 'meu testemunho', your: 'seu testemunho', inYour: 'no seu testemunho',
+    steps: ['Tema e tempo', 'Do que quero testificar', 'Como passei a saber', 'Encerrar e ensaiar'],
+    subtitles: ['Anote sobre o que você quer falar. Um testemunho costuma levar de um a três minutos.', 'Diga, de forma simples, o que você sabe ou acredita.', 'Se quiser, conte uma experiência curta. Você pode deixar esta parte em branco.', 'Conclua com suas palavras e, se quiser, pratique em voz alta.'],
+    next: ['Escrever do que quero testificar', 'Contar como passei a saber', 'Escrever o encerramento'],
+    topicLabel: 'Sobre o que você quer testificar?', topicHint: 'Uma verdade ou princípio. Pode ser simples.', topics: ['Jesus Cristo', 'Oração', 'Escrituras', 'Família'],
+    writeTip: 'Escreva como você fala. Este espaço só ajuda a organizar: nada aqui é obrigatório e nenhuma frase é sugerida no seu lugar.',
+  },
+};
+
+export const lessonModel: WritingModel = {
+  id: 'aula', version: 1, name: 'Aula',
+  messagePrompt: 'Que ideia você quer reforçar ao final da aula?',
+  ideaPrompts: ['Uma pergunta para a classe', 'Uma escritura para ler juntos', 'Uma atividade', 'Um exemplo do dia a dia', 'Outra ideia'],
+  sections: [
+    { id: 'goal', title: 'Objetivo', prompt: 'O que você espera que a classe compreenda ou sinta ao final? Escreva em uma ou duas frases; isso orienta todo o resto.' },
+    { id: 'hook', title: 'Abertura', prompt: 'Que pergunta, objeto ou atividade curta desperta o interesse da classe pelo assunto?' },
+    { id: 'study', title: 'Escrituras e perguntas', prompt: 'Que passagens vocês vão ler juntos? Depois de cada uma, que pergunta você fará para a classe conversar? Prefira perguntas que não se respondem com sim ou não.' },
+    { id: 'practice', title: 'Aplicação', prompt: 'Como a classe pode praticar isso durante a semana? Pense em algo concreto e possível.' },
+    { id: 'wrap', title: 'Fechamento', prompt: 'Que ideia você quer reforçar ao final? Um convite ou testemunho é opcional.' },
+  ],
+  review: ['O objetivo está claro para mim?', 'Há mais perguntas para a classe do que explicações minhas?', 'O roteiro cabe no tempo da aula?', 'Deixei espaço para a classe participar?'],
+  text: {
+    description: 'Roteiro de 20 a 40 minutos para Escola Dominical, Rapazes e Moças ou Primária, com perguntas para a classe.', my: 'minha aula', your: 'sua aula', inYour: 'na sua aula',
+    steps: ['Tema e tempo', 'Objetivo', 'Desenvolver a aula', 'Fechar e ensaiar'],
+    subtitles: ['Anote o tema e quanto tempo de aula você tem.', 'Antes do roteiro, defina aonde quer chegar.', 'Monte a abertura, as escrituras com perguntas e a aplicação.', 'Escreva o fechamento, releia o roteiro e pratique as transições.'],
+    next: ['Definir o objetivo', 'Montar o desenvolvimento', 'Escrever o fechamento'],
+    topicLabel: 'Qual é o tema da aula?', topicHint: 'Pode ser o tema do manual ou da semana.', topics: [],
+    writeTip: 'Escreva um roteiro, não um texto para ler: tópicos, perguntas e passagens na ordem em que vai usar.',
+  },
+};
+
+export const enemModel: WritingModel = {
+  id: 'redacao-enem', version: 1, name: 'Redação do ENEM',
+  messagePrompt: 'Qual é a sua tese sobre o tema?',
+  ideaPrompts: ['Minha tese', 'Um argumento', 'Um repertório (dado, autor, obra, lei, fato)', 'Um elemento da proposta de intervenção', 'Outra ideia'],
+  sections: [
+    { id: 'intro', title: 'Introdução', prompt: 'Contextualize o tema com um repertório sociocultural (dado, fato histórico, obra, conceito ou lei) e termine com a sua tese: a posição que vai defender e os dois pontos (causas ou consequências) que vai discutir.' },
+    { id: 'dev-1', title: 'Desenvolvimento 1', prompt: 'Desenvolva o primeiro ponto da tese. Abra com a ideia central do parágrafo (tópico frasal), traga um repertório legitimado que a sustente e explique como ele comprova o que você defende.' },
+    { id: 'dev-2', title: 'Desenvolvimento 2', prompt: 'Desenvolva o segundo ponto, diferente do primeiro. Comece com um conectivo que ligue ao parágrafo anterior, apresente a ideia central deste parágrafo, traga um novo repertório e explique a relação com o tema.' },
+    { id: 'conclusion', title: 'Conclusão com proposta de intervenção', prompt: 'Retome a tese e proponha uma solução para o problema. Diga quem deve agir (agente), o que deve fazer (ação), como (meio ou modo), para quê (finalidade) e detalhe um desses elementos. A proposta deve respeitar os direitos humanos.' },
+  ],
+  review: [
+    'Competência 1 (norma-padrão) — Usei a norma-padrão da língua portuguesa, sem gírias, marcas de oralidade ou erros de ortografia, acentuação e vírgula?',
+    'Competência 2 (tema e repertório) — Tratei de todas as palavras-chave da frase-tema, sem fugir nem tangenciar, usando repertório externo legitimado e produtivo?',
+    'Competência 3 (argumentação) — Meus argumentos estão bem organizados, defendem a tese anunciada na introdução e explicam o porquê dos fatos, sem apenas expor ideias soltas?',
+    'Competência 4 (coesão) — Usei conectivos variados no início dos parágrafos (D1, D2 e conclusão) e entre as frases, evitando repetir palavras?',
+    'Competência 5 (proposta de intervenção) — Apresentei os cinco elementos (agente, ação, meio, finalidade e detalhamento), ligados ao problema discutido e respeitando os direitos humanos?',
+  ],
+  text: {
+    spoken: false, description: 'Dissertação argumentativa em quatro parágrafos, com proposta de intervenção detalhada e revisão pelas cinco competências.',
+    topicHint: 'Copie a frase-tema exata da proposta. Se estiver treinando, use o tema de uma prova anterior.',
+    guide: [
+      'A folha oficial tem 30 linhas; o que passar disso não é corrigido. Em letra média, isso equivale a cerca de 300 a 400 palavras.',
+      'Texto com até 7 linhas recebe nota zero, assim como fuga total ao tema ou texto que não seja dissertativo-argumentativo.',
+      'Trechos copiados dos textos motivadores não contam como linhas escritas: se sobrarem 7 linhas ou menos de autoria própria, a nota é zero.',
+      'Para pontuar bem na Competência 2, traga repertório próprio, além do que está nos textos motivadores.',
+      'Desrespeitar os direitos humanos na proposta zera a Competência 5 (200 pontos), não a redação inteira.',
+      'O título é opcional: não vale pontos e ocupa uma linha.',
+      'As regras podem mudar: confira a Cartilha do Participante do ano da sua prova.',
+    ],
+  },
+};
+
+export const contestModel: WritingModel = {
+  id: 'redacao-concurso', version: 1, name: 'Redação de concurso',
+  messagePrompt: 'Qual é a sua tese sobre o tema?',
+  ideaPrompts: ['Minha tese', 'Um argumento', 'Um fundamento (lei, dado, autor, fato)', 'O que o enunciado pede', 'Outra ideia'],
+  sections: [
+    { id: 'intro', title: 'Introdução', prompt: 'Apresente o tema de forma direta, contextualize brevemente a sua relevância e deixe claro o seu posicionamento ou os aspectos que serão respondidos no texto.' },
+    { id: 'dev-1', title: 'Desenvolvimento 1', prompt: 'Responda ao primeiro argumento ou ao tópico 1 exigido pela banca. Comece com uma afirmação clara, fundamente com fatos, leis, conceitos ou dados e explique a relação com o tema.' },
+    { id: 'dev-2', title: 'Desenvolvimento 2', prompt: 'Responda ao segundo argumento ou ao tópico 2 exigido pela banca. Inicie o parágrafo com um conectivo adequado, apresente a ideia central e sustente com fundamentação sólida. Se a banca pedir três tópicos, adicione outro parágrafo de desenvolvimento.' },
+    { id: 'conclusion', title: 'Conclusão', prompt: 'Retome a ideia principal da introdução e sintetize os pontos discutidos, encerrando com uma reflexão final coerente. Só faça proposta de intervenção se o enunciado pedir explicitamente uma solução.' },
+  ],
+  review: [
+    'Atendimento ao tema e aos tópicos — Respondi a todos os comandos e tópicos do enunciado, sem fugir do assunto?',
+    'Estrutura e progressão — O texto tem início, meio e fim bem delimitados, com parágrafos equilibrados em tamanho?',
+    'Clareza e objetividade — Evitei rodeios, frases muito longas e ideias vagas, priorizando argumentos diretos?',
+    'Coesão — Os parágrafos e períodos estão bem conectados por conjunções e pronomes adequados?',
+    'Revisão gramatical — Verifiquei concordância, regência, crase, pontuação e ortografia para evitar descontos na nota?',
+  ],
+  text: {
+    spoken: false, description: 'Dissertação argumentativa ou expositiva focada em cumprir o comando da banca (Cebraspe, FGV, FCC, Vunesp e outras).',
+    steps: ['Tema e tópicos', 'Introdução', 'Desenvolvimento', 'Conclusão e revisão'],
+    subtitles: ['Anote o tema e os tópicos exatamente como a banca pediu. No próximo passo, você escreve a introdução.', 'Apresente o tema e diga o que o texto vai responder.', 'Um argumento ou tópico da banca por parágrafo, cada um com seu fundamento.', 'Feche o texto e confira os critérios antes de passar a limpo.'],
+    topicLabel: 'Qual é o tema e quais são os tópicos da banca?', topicHint: 'Cole a frase-tema e os tópicos obrigatórios do enunciado, se houver.',
+    writeTip: 'Escreva em linguagem formal, impessoal e objetiva. Vá direto ao ponto: bancas de concurso valorizam clareza e densidade de informação.',
+    guide: [
+      'Verifique no edital o mínimo e o máximo de linhas (geralmente mínimo de 15 ou 20 e máximo de 30).',
+      'Se o comando trouxer tópicos numerados (por exemplo, "1. Cite… 2. Explique…"), responda a todos, na ordem: isso ajuda o examinador a encontrar cada resposta.',
+      'Só coloque título se o edital ou a folha de resposta exigir.',
+      'Em muitas bancas, cada erro de português desconta pontos da nota, em proporção ao número de linhas escritas.',
+      'Algumas provas pedem parecer ou estudo de caso em vez de dissertação. Siga o gênero que o enunciado pedir.',
+      'Fugir do tema ou identificar-se na folha costuma zerar a prova.',
+    ],
+  },
+};
+
+export const vestibularModel: WritingModel = {
+  id: 'redacao-vestibular', version: 1, name: 'Redação de vestibular',
+  messagePrompt: 'Qual é a sua resposta à pergunta da prova?',
+  ideaPrompts: ['Minha tese', 'Um argumento', 'Um repertório (cultural, filosófico, histórico)', 'Um contraponto', 'Outra ideia'],
+  sections: [
+    { id: 'intro', title: 'Introdução', prompt: 'Apresente o tema (muitas vezes formulado como uma pergunta), contextualize a discussão com uma ideia relevante e deixe clara a sua resposta ou ponto de vista: a tese que vai guiar o texto.' },
+    { id: 'dev-1', title: 'Desenvolvimento 1', prompt: 'Apresente o primeiro argumento que sustenta a tese. Abra com a ideia central, relacione com repertório cultural, filosófico ou histórico e analise por que esse fenômeno acontece.' },
+    { id: 'dev-2', title: 'Desenvolvimento 2', prompt: 'Apresente um segundo argumento: um aprofundamento, uma consequência ou um contraponto analisado criticamente. Use um conectivo na abertura e aprofunde a reflexão.' },
+    { id: 'conclusion', title: 'Conclusão', prompt: 'Retome a tese com outras palavras, sintetize os principais pontos e encerre com uma reflexão final ou desdobramento crítico. Não é necessário criar proposta de intervenção com agente e ação.' },
+  ],
+  review: [
+    'Abordagem do tema — Respondi exatamente ao recorte ou à pergunta da banca, sem fugir para generalizações?',
+    'Profundidade argumentativa — Expliquei causas e consequências das ideias, ou apenas citei exemplos superficiais?',
+    'Progressão de ideias — Cada parágrafo acrescenta algo novo, sem repetir o que já foi dito?',
+    'Coesão e vocabulário — As frases estão bem articuladas e o vocabulário é preciso, formal e variado?',
+    'Norma-padrão — O texto está livre de desvios de gramática, ortografia, regência e pontuação?',
+  ],
+  text: {
+    spoken: false, description: 'Dissertação argumentativa de reflexão crítica para Fuvest, Vunesp, UERJ e outras, sem proposta de intervenção obrigatória.',
+    topicLabel: 'Qual é a pergunta ou frase-tema da prova?', topicHint: 'Copie o recorte temático proposto pela banca.',
+    writeTip: 'Escreva em linguagem formal, na terceira pessoa. Evite fórmulas prontas e priorize a análise crítica do tema.',
+    guide: [
+      'Título: algumas bancas exigem (a UERJ costuma exigir) e outras deixam opcional. Confira a folha de redação e o manual do candidato.',
+      'Use a coletânea de textos para entender o recorte da banca, mas não copie trechos nem se limite aos exemplos dados por ela.',
+      'Evite receitas prontas: conectivos artificiais e propostas de intervenção decoradas pesam contra quando o tema pede reflexão ampla.',
+      'Respeite os limites mínimo e máximo de linhas indicados pela banca.',
+    ],
+  },
+};
+
+export const expositoryModel: WritingModel = {
+  id: 'dissertacao-expositiva', version: 1, name: 'Dissertação expositiva',
+  messagePrompt: 'O que o enunciado pede para explicar?',
+  ideaPrompts: ['Um conceito', 'Uma norma ou dado', 'Um item do enunciado', 'Um exemplo', 'Outra ideia'],
+  sections: [
+    { id: 'intro', title: 'Introdução', prompt: 'Apresente o conceito, fato ou problema central do enunciado de forma direta e indique os aspectos que serão explicados ao longo do texto.' },
+    { id: 'dev-1', title: 'Desenvolvimento 1 (aspecto 1)', prompt: 'Explique o primeiro ponto solicitado no enunciado. Defina conceitos e apresente dados, legislação ou mecanismos de funcionamento com clareza.' },
+    { id: 'dev-2', title: 'Desenvolvimento 2 (aspecto 2)', prompt: 'Explique o segundo ponto solicitado. Use um conectivo de transição, como "Além disso", "Por outro lado" ou "No que tange a", e detalhe as informações técnicas.' },
+    { id: 'conclusion', title: 'Conclusão', prompt: 'Faça um fechamento breve, resumindo os pontos expostos e reforçando a importância ou o impacto do tema analisado.' },
+  ],
+  review: [
+    'Imparcialidade — Mantive o tom neutro e informativo, sem opiniões pessoais desnecessárias?',
+    'Completude — Todos os tópicos ou perguntas do enunciado foram respondidos de forma clara?',
+    'Precisão técnica — Os termos, conceitos e dados usados estão corretos e bem explicados?',
+    'Coesão e clareza — O texto flui de forma lógica e fácil de ler para o examinador?',
+    'Correção gramatical — Revisei ortografia, concordância e pontuação?',
+  ],
+  text: {
+    spoken: false, description: 'Texto informativo e técnico para questão discursiva ou estudo de caso: explica conceitos, causas ou normas sem defender opinião.',
+    my: 'minha dissertação', your: 'sua dissertação', inYour: 'na sua dissertação',
+    steps: ['Enunciado', 'Introdução', 'Desenvolvimento', 'Conclusão e revisão'],
+    subtitles: ['Anote o comando da questão e os itens pedidos. No próximo passo, você escreve a introdução.', 'Apresente o assunto e diga o que será explicado.', 'Um aspecto do enunciado por parágrafo, com definição e fundamento.', 'Feche o texto e confira os critérios antes de passar a limpo.'],
+    topicLabel: 'O que o enunciado pede para explicar ou analisar?', topicHint: 'Cole o comando da questão e os itens solicitados.',
+    writeTip: 'Escreva de forma impessoal, objetiva e técnica. O foco não é convencer o leitor de uma opinião, e sim demonstrar domínio do assunto.',
+    guide: [
+      'Sem juízo de valor: evite expressões opinativas ou emocionais, como "infelizmente", "é absurdo que" ou "deve-se urgentemente". Mantenha o tom neutro e analítico.',
+      'Fidelidade ao comando: se a questão pedir para conceituar, comparar ou diferenciar, faça exatamente isso.',
+      'Objetividade: prefira períodos curtos e diretos; em texto expositivo, clareza vale mais do que estilo.',
+      'Se o enunciado tiver mais de dois itens, adicione um parágrafo de desenvolvimento para cada um.',
+    ],
+  },
+};
+
+export const opinionModel: WritingModel = {
+  id: 'artigo-opiniao', version: 1, name: 'Artigo de opinião',
+  messagePrompt: 'Qual é a sua opinião sobre a questão?',
+  ideaPrompts: ['Minha opinião', 'Uma evidência (dado, exemplo, comparação)', 'Um argumento contrário', 'Algo sobre quem vai ler', 'Outra ideia'],
+  sections: [
+    { id: 'intro', title: 'Introdução', prompt: 'Chame a atenção do leitor apresentando o fato atual ou a polêmica em debate e deixe claro, logo no início, qual é a sua opinião sobre o assunto.' },
+    { id: 'dev-1', title: 'Desenvolvimento 1 (argumento principal)', prompt: 'Defenda o seu ponto de vista com evidências concretas: dados, exemplos reais, comparações ou argumentos de autoridade que convençam o leitor.' },
+    { id: 'dev-2', title: 'Desenvolvimento 2 (contra-argumento e refutação)', prompt: 'Apresente um argumento contrário ao seu ("Embora muitos acreditem que…") e explique por que ele não se sustenta diante dos fatos, fortalecendo a sua tese.' },
+    { id: 'conclusion', title: 'Conclusão', prompt: 'Retome a sua opinião de forma marcante, dialogue com o público leitor e encerre com uma provocação, um alerta ou uma síntese persuasiva.' },
+  ],
+  review: [
+    'Adequação ao gênero — O texto tem cara de artigo de opinião: título atrativo, posicionamento claro e diálogo com o leitor?',
+    'Força persuasiva — Meus argumentos são convincentes e baseados em fatos, e não em "achismos"?',
+    'Contra-argumentação — Considerei e rebati o lado oposto da discussão?',
+    'Coesão e fluidez — A leitura é dinâmica e os parágrafos estão bem ligados?',
+    'Norma-padrão — O texto está gramaticalmente correto e adequado ao veículo proposto?',
+  ],
+  text: {
+    spoken: false, description: 'Texto argumentativo com título, escrito para convencer um público leitor específico sobre uma questão polêmica. Cobrado na Unicamp e em vestibulares de gêneros.',
+    my: 'meu artigo', your: 'seu artigo', inYour: 'no seu artigo',
+    steps: ['Tema e público', 'Título e introdução', 'Argumentação', 'Conclusão e revisão'],
+    subtitles: ['Anote a questão em debate e para quem você escreve. No próximo passo vêm o título e a introdução.', 'Dê um título ao artigo e apresente a polêmica com a sua opinião.', 'Um argumento seu e um argumento contrário que você rebate.', 'Feche o artigo falando com o leitor e confira os critérios.'],
+    next: ['Escrever título e introdução', 'Escrever a argumentação', 'Escrever a conclusão'],
+    topicLabel: 'Qual é a questão polêmica e para quem você está escrevendo?', topicHint: 'Informe o tema e o veículo ou público indicado na proposta (jornal escolar, revista digital, jornal de grande circulação).',
+    titleLabel: 'Título do artigo', titleHint: 'Crie um título curto e atrativo, que antecipe o tema ou o seu posicionamento.',
+    writeTip: 'Você pode escrever em primeira pessoa (singular ou plural) ou em terceira, com linguagem formal, envolvente e persuasiva, adequada ao leitor do veículo.',
+    guide: [
+      'Título: o artigo de opinião pede um título bem elaborado, diferente do ENEM, em que ele é opcional.',
+      'Interlocução: lembre-se de quem vai ler (jovens, leitores de jornal, comunidade acadêmica) para ajustar o vocabulário.',
+      'Assinatura: só assine o texto ou use pseudônimo se a proposta pedir; caso contrário, não identifique a folha.',
+    ],
+  },
+};
+
+// Tipos de texto oferecidos na escolha inicial, na ordem em que aparecem.
+export const models: WritingModel[] = [speechModel, briefModel, testimonyModel, lessonModel, enemModel, contestModel, vestibularModel, expositoryModel, opinionModel];
+const knownModels: WritingModel[] = [...models, essayModel];
 
 export type Reference = { id: string; title: string; theme: string; source: string; url: string; description: string; checkedAt?: string };
 export const library: Reference[] = [
@@ -147,14 +413,14 @@ export function safeUrl(value: string) {
 export function readDraft(raw: string): Draft {
   const d = JSON.parse(raw) as Draft;
   const strings = ['id', 'title', 'topic', 'minutes', 'audience', 'guidance', 'message', 'reason', 'updatedAt'] as const;
-  if (!d || d.schema !== 1 || !strings.every(key => typeof d[key] === 'string') || !Number.isInteger(d.step) || d.step < 0 || d.step > 5 || !(d.imported === null || typeof d.imported === 'string') || !d.model || typeof d.model.id !== 'string' || ![speechModel.id, essayModel.id].includes(d.model.id) || d.model.version !== 1 || !Array.isArray(d.sections) || !d.sections.every(s => s && ['id', 'title', 'prompt', 'text'].every(k => typeof s[k as keyof typeof s] === 'string')) || !Array.isArray(d.ideas) || !d.ideas.every(i => i && typeof i.id === 'string' && typeof i.kind === 'string' && typeof i.text === 'string') || !Array.isArray(d.references) || !d.references.every(r => r && ['id', 'title', 'theme', 'source', 'url', 'description', 'comment'].every(k => typeof r[k as keyof typeof r] === 'string'))) throw new Error('Rascunho inválido');
+  if (!d || d.schema !== 1 || !strings.every(key => typeof d[key] === 'string') || !Number.isInteger(d.step) || d.step < 0 || d.step > 5 || !(d.imported === null || typeof d.imported === 'string') || !d.model || typeof d.model.id !== 'string' || !knownModels.some(model => model.id === d.model.id) || d.model.version !== 1 || !Array.isArray(d.sections) || !d.sections.every(s => s && ['id', 'title', 'prompt', 'text'].every(k => typeof s[k as keyof typeof s] === 'string')) || !Array.isArray(d.ideas) || !d.ideas.every(i => i && typeof i.id === 'string' && typeof i.kind === 'string' && typeof i.text === 'string') || !Array.isArray(d.references) || !d.references.every(r => r && ['id', 'title', 'theme', 'source', 'url', 'description', 'comment'].every(k => typeof r[k as keyof typeof r] === 'string'))) throw new Error('Rascunho inválido');
   // Orientações confiáveis vêm da configuração, nunca do armazenamento externo.
   if (d.flowVersion !== undefined && d.flowVersion !== 2) throw new Error('Versão de percurso desconhecida');
   if (d.flowVersion === 2 && d.step > 3) throw new Error('Etapa inválida');
   if (d.structureMinutes !== undefined && (!Number.isInteger(d.structureMinutes) || d.structureMinutes < 1 || d.structureMinutes > 120)) throw new Error('Duração inválida');
   if (d.sections.some(s => s.suggestedSeconds !== undefined && (!Number.isInteger(s.suggestedSeconds) || s.suggestedSeconds < 0 || s.suggestedSeconds > 7200))) throw new Error('Tempo de parte inválido');
   if (d.sections.some(s => s.cue !== undefined && typeof s.cue !== 'string')) throw new Error('Tópico inválido');
-  return { ...d, flowVersion: 2, step: d.flowVersion === 2 ? d.step : [0, 0, 2, 2, 1, 3][d.step], model: d.model.id === essayModel.id ? essayModel : speechModel, references: d.references.map(r => ({ ...r, checkedAt: library.find(ref => ref.id === r.id && ref.url === r.url && ref.title === r.title)?.checkedAt })) };
+  return { ...d, flowVersion: 2, step: d.flowVersion === 2 ? d.step : [0, 0, 2, 2, 1, 3][d.step], model: knownModels.find(model => model.id === d.model.id) ?? speechModel, references: d.references.map(r => ({ ...r, checkedAt: library.find(ref => ref.id === r.id && ref.url === r.url && ref.title === r.title)?.checkedAt })) };
 }
 export function exampleDraft(): Draft {
   const d = createDraft();

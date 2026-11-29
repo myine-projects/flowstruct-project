@@ -215,6 +215,37 @@ test('cartão de tópicos usa a primeira frase, respeita tópicos próprios e a 
   assert.equal(imported.map(i => i.cue).join('|'), 'Um parágrafo.|Outro parágrafo');
   assert.ok(imported.every(i => !i.editable));
 });
+test('cada tipo de texto cria, salva e recupera suas próprias partes e textos de interface', () => {
+  const m = moduleExports;
+  assert.equal(m.models.map(model => model.id).join(','), 'discurso-guiado,mensagem-breve,testemunho,aula,redacao-enem,redacao-concurso,redacao-vestibular,dissertacao-expositiva,artigo-opiniao');
+  assert.equal(m.modelText(m.opinionModel).titleLabel, 'Título do artigo');
+  assert.equal(m.modelText(m.enemModel).titleLabel, 'Título (opcional)');
+  for (const model of m.models) {
+    const draft = createDraft(model);
+    draft.sections[0].text = 'Primeiro trecho.';
+    const saved = readDraft(JSON.stringify(draft));
+    assert.equal(saved.model.name, model.name);
+    assert.equal(saved.sections.map(s => s.id).join(','), model.sections.map(s => s.id).join(','));
+    assert.equal(new Set(model.sections.map(s => s.id)).size, model.sections.length);
+    // Primeira parte na etapa 2 do percurso, última na etapa 4, as demais no meio.
+    assert.equal(sectionStep(saved, model.sections[0].id), 1);
+    assert.equal(sectionStep(saved, model.sections[model.sections.length - 1].id), 3);
+    const text = m.modelText(model);
+    assert.equal(text.steps.length, 4); assert.equal(text.subtitles.length, 4); assert.equal(text.next.length, 3);
+    assert.ok(text.description && text.my && text.your && text.inYour);
+    // Estrutura por tempo é só do discurso; os outros tipos não mudam.
+    if (model.id !== speechModel.id) assert.equal(applyStructure(saved, suggestStructure('10')), saved);
+  }
+  assert.equal(m.modelText(speechModel).spoken, true);
+  assert.equal(m.modelText(m.enemModel).spoken, false);
+  assert.equal(m.modelText(m.enemModel).group, 'Estudos');
+  assert.equal(m.modelText(m.lessonModel).group, 'Igreja');
+  assert.ok(m.modelText(m.enemModel).guide.length > 0);
+  // Orientações vêm da configuração: um rascunho salvo com textos alterados recupera os oficiais.
+  const tampered = createDraft(m.enemModel); tampered.model = { ...tampered.model, name: 'Outro', review: ['x'] };
+  assert.equal(readDraft(JSON.stringify(tampered)).model.review.length, 5);
+  assert.throws(() => readDraft(JSON.stringify({ ...createDraft(), model: { id: 'inexistente', version: 1 } })));
+});
 test('resultado do ensaio compara com o tempo disponível e não exige que ele exista', () => {
   const f = moduleExports.rehearsalFeedback;
   assert.equal(f(190, ''), 'Tempo de ensaio: 3 min 10 s.');

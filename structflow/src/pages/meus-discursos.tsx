@@ -54,14 +54,15 @@ export default function MySpeeches() {
     <main className={styles.speechLibrary}>
       <span className={styles.eyebrow}>SEU ESPAÇO DE ESCRITA</span><h1>Meus discursos</h1>
       <p className={styles.lead}>Guarde suas ideias e continue quando quiser. Os discursos ficam apenas neste navegador, inclusive em dispositivos compartilhados. Exporte uma cópia antes de limpar os dados do navegador.</p>
-      <div className={styles.actions}><Link href="/preparar?novo=1">Criar novo discurso →</Link><button disabled={!!error || drafts.length === 0} onClick={downloadBackup}>Baixar cópia de segurança</button><button disabled={!!error} onClick={() => fileInput.current?.click()}>Restaurar cópia</button><input ref={fileInput} type="file" accept="application/json,.json" hidden aria-label="Arquivo de cópia de segurança" onChange={event => { void restoreBackup(event.target.files?.[0]); event.target.value = ''; }} /></div>
+      <div className={styles.actions}><Link href="/preparar?escolher=1">Criar novo texto →</Link><button disabled={!!error || drafts.length === 0} onClick={downloadBackup}>Baixar cópia de segurança</button><button disabled={!!error} onClick={() => fileInput.current?.click()}>Restaurar cópia</button><input ref={fileInput} type="file" accept="application/json,.json" hidden aria-label="Arquivo de cópia de segurança" onChange={event => { void restoreBackup(event.target.files?.[0]); event.target.value = ''; }} /></div>
       {notice && <p className={styles.notice} role="status">{notice}</p>}
       {error && <p className={styles.notice} role="alert">{error}</p>}
       {!ready ? <p role="status">Carregando discursos…</p> : !error && drafts.length === 0 ? <div className={styles.empty}><h2>Seu próximo discurso começa aqui.</h2><p>Crie um texto para vê-lo nesta lista.</p></div> : null}
       <div className={styles.speechCards}>{[...drafts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(draft => {
         const body = draft.imported ?? draft.sections.filter(section => section.text.trim()).map(section => section.text).join('\n\n');
         return <article className={styles.section} key={draft.id}>
-          <h2>{draft.title.trim() || draft.topic.trim() || 'Discurso sem título'}</h2>
+          <span className={styles.eyebrow}>{draft.model.name}</span>
+          <h2>{draft.title.trim() || draft.topic.trim() || 'Sem título'}</h2>
           <p>{draft.topic.trim() || 'Tema ainda não escolhido'}</p>
           <small>Última edição: {Number.isNaN(Date.parse(draft.updatedAt)) ? 'Data indisponível' : new Date(draft.updatedAt).toLocaleString('pt-BR')}</small>
           <div className={styles.actions}><Link href={`/preparar?id=${encodeURIComponent(draft.id)}`}>Continuar escrevendo →</Link><button disabled={!!error} onClick={() => change(draft.id, 'duplicate')}>Duplicar</button><button disabled={!!error} onClick={() => change(draft.id, 'delete')}>Excluir</button><ExportActions title={draft.title} body={body} print={false} /></div>

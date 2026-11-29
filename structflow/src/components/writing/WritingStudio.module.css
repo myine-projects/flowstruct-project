@@ -114,6 +114,10 @@
 .speechLibrary .empty { margin-top: 30px; }
 .topbar > a:first-child { flex-shrink: 0; }
 @media (max-width: 700px) { .studio .topbar { height: auto; min-height: 76px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; } .studio .topbar > a { font-size: 12px; } }
+.modelGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 12px 0 26px; }
+.modelGrid button { display: grid; gap: 6px; align-content: start; justify-items: start; text-align: left; height: 100%; padding: 16px; line-height: 1.5; white-space: normal; }
+.modelGrid button strong { font-size: 15px; }
+.modelGrid button span { font-size: 13px; font-weight: 400; color: var(--sf-muted); }
 .cueList { display: grid; gap: 14px; margin: 24px 0 14px; }
 .cueList li { display: grid; gap: 8px; padding: 16px; background: white; border: 1px solid var(--sf-line); border-radius: 10px; }
 .cueList textarea { width: 100%; resize: vertical; border: 1px solid var(--sf-line); border-radius: 8px; padding: 10px 12px; color: var(--ink); background: var(--sf-background); font: 17px/1.5 Georgia, serif; }
