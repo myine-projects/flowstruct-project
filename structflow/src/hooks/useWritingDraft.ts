@@ -27,15 +27,15 @@ export function useWritingDraft() {
         recovered = createDraft(); saveSpeech(localStorage, recovered, null);
         window.history.replaceState(window.history.state, '', `/preparar?id=${encodeURIComponent(recovered.id)}`);
       }
-      if (recovered) { setDraft(recovered); saved.current = recovered; setStatus('Discurso recuperado deste navegador'); }
-      else setStatus(requested ? 'Discurso não encontrado. Consulte Meus discursos.' : 'Seus discursos ficarão neste navegador');
+      if (recovered) { setDraft(recovered); saved.current = recovered; setStatus('Texto recuperado deste navegador'); }
+      else setStatus(requested ? 'Texto não encontrado. Consulte Meus textos.' : 'Seus textos ficarão neste navegador');
     } catch { setStorageBlocked(true); setStatus('Não foi possível recuperar o rascunho. O conteúdo existente não será substituído. Você pode escrever e copiar o texto.'); }
     setReady(true);
   }, []);
 
   useEffect(() => {
     if (!ready || !draft || demo || storageBlocked) return;
-    try { saveSpeech(localStorage, draft, saved.current); saved.current = draft; setStatus('Salvo em Meus discursos neste navegador'); }
+    try { saveSpeech(localStorage, draft, saved.current); saved.current = draft; setStatus('Salvo em Meus textos neste navegador'); }
     catch { setStatus('Não foi possível salvar. Copie seu texto antes de sair.'); }
   }, [draft, ready, demo, storageBlocked]);
 
@@ -64,7 +64,7 @@ export function useWritingDraft() {
         const remote = loadSpeeches(localStorage).drafts.find(item => item.id === active.id);
         if (!remote || JSON.stringify(remote) !== JSON.stringify(saved.current)) {
           setStorageBlocked(true);
-          setStatus('Este discurso foi alterado ou excluído em outra aba. O salvamento foi pausado. Exporte seu texto e recarregue para continuar.');
+          setStatus('Este texto foi alterado ou excluído em outra aba. O salvamento foi pausado. Exporte seu texto e recarregue para continuar.');
         }
       } catch { setStorageBlocked(true); setStatus('O armazenamento mudou em outra aba. Exporte o texto e recarregue antes de continuar.'); }
     };
@@ -87,7 +87,7 @@ export function useWritingDraft() {
         saveSpeech(localStorage, next, null);
         saved.current = next;
         window.history.replaceState(window.history.state, '', `/preparar?id=${encodeURIComponent(next.id)}`);
-      } catch { setStatus('Não foi possível guardar o discurso. Copie ou exporte o texto antes de começar outro.'); return false; }
+      } catch { setStatus('Não foi possível guardar o texto. Copie ou exporte o texto antes de começar outro.'); return false; }
     }
     if (isDemo && !demo) personal.current = draft;
     setDemo(isDemo); setDraft(next);

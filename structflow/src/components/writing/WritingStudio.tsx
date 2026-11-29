@@ -3,7 +3,7 @@ import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Copy, Eye, Feather, FileText, Lightbulb, ListChecks, Mic, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react';
-import { createDraft, Draft, draftText, exampleDraft, library, newId, safeUrl, wordCount, sectionStep, appendToSection, formatDuration, transitionHelp, cueCard, firstSentence, estimateSeconds, rehearsalFeedback, models, modelText, speechModel, WritingModel } from '@/lib/writing';
+import { createDraft, Draft, draftText, exampleDraft, library, newId, safeUrl, wordCount, sectionStep, appendToSection, formatDuration, transitionHelp, cueCard, firstSentence, estimateSeconds, rehearsalFeedback, models, modelText, modelRubric, assessmentSummary, speechModel, WritingModel } from '@/lib/writing';
 import StructureSuggestion from './StructureSuggestion';
 import OpeningCompanion from './OpeningCompanion';
 import PartTiming from './PartTiming';
@@ -97,6 +97,8 @@ export default function WritingStudio() {
   // Rótulos do tipo de texto em edição (discurso, aula, redação…).
   const t = modelText(draft?.model ?? speechModel);
   const church = t.group === 'Igreja';
+  const rubric = draft ? modelRubric(draft.model) : null;
+  const summary = draft ? assessmentSummary(draft) : null;
   const capital = (value: string) => value.charAt(0).toLocaleUpperCase() + value.slice(1);
 
   useEffect(() => { if (editing) heading.current?.focus(); }, [editing, draft?.step, preview, card]);
@@ -244,7 +246,23 @@ export default function WritingStudio() {
       <p className={styles.muted}>A estimativa é ajustável e não considera todas as pausas. Use o cronômetro para conhecer seu ritmo.</p></> : <div className={styles.metrics}><div><strong>{words}</strong><span>palavras no texto</span></div><div><strong>{body.split(/\n\s*\n/u).filter(paragraph => paragraph.trim()).length}</strong><span>parágrafos</span></div></div>}
       {t.guide.length > 0 && <div className={styles.note}><h3>Regras para lembrar</h3><ul className={styles.checks}>{t.guide.map(item => <li key={item}>{item}</li>)}</ul></div>}
       <div className={styles.note}><h3>{t.spoken ? 'Antes de ensaiar' : 'Antes de passar a limpo'}</h3><ul className={styles.checks}><li>{hasBody ? 'Há texto para revisar.' : `Seu texto ainda está vazio. Volte à etapa ${t.steps[1]} para começar.`}</li>{draft.imported === null && draft.sections.some(s => !s.text.trim()) && <li>Existem partes vazias. Você pode preenchê-las ou removê-las.</li>}{draft.references.some(r => !r.checkedAt) && <li>Confira a autoria e a localização das referências que você adicionou.</li>}{draft.minutes && Number(draft.minutes) > 0 && words / pace > Number(draft.minutes) && <li>A estimativa ultrapassa o tempo disponível. Considere encurtar e ensaiar.</li>}</ul></div>
-      <div className={styles.note}><h3>Perguntas para sua revisão</h3><ul className={styles.checks}>{draft.model.review.map(item => <li key={item}>{item}</li>)}</ul><small>{church ? 'Estas perguntas orientam sua reflexão; não são uma nota ou validação doutrinária.' : 'Estas perguntas orientam sua revisão; não são uma correção nem uma nota.'}</small></div>
+      {rubric && summary ? <section className={styles.note} aria-label="Autoavaliação">
+        <h3>Autoavaliação</h3>
+        <p className={styles.muted}>Releia o texto e escolha, em cada critério, o nível que melhor descreve o que você escreveu. {rubric.note}</p>
+        {rubric.criteria.map(criterion => <fieldset key={criterion.id} className={styles.criterion}>
+          <legend>{criterion.name}</legend>
+          <p>{criterion.question}</p>
+          <div className={rubric.scored ? styles.levels : styles.levelsShort}>{criterion.levels.map((level, index) => <button type="button" key={index} aria-pressed={draft.assessment?.[criterion.id] === index} onClick={() => update(d => ({ ...d, assessment: { ...d.assessment, [criterion.id]: index } }))}>{rubric.scored && <strong>{level.points}</strong>}<span>{level.label}</span></button>)}</div>
+        </fieldset>)}
+        <div className={styles.assessmentResult} role="status">
+          {summary.answered === 0 ? 'Escolha um nível em cada critério para ver o resultado.' : <>
+            {rubric.scored ? <p><strong>{summary.points} de {summary.max}</strong> pontos na sua autoavaliação{summary.answered < summary.total && ` (${summary.answered} de ${summary.total} critérios avaliados)`}.</p> : <p><strong>{summary.answered} de {summary.total}</strong> critérios conferidos.</p>}
+            {summary.toImprove.length > 0 ? <p>Para revisar primeiro: {summary.toImprove.slice(0, 2).join(' e ')}.</p> : summary.answered === summary.total && <p>Você marcou o nível mais alto em todos os critérios. Vale pedir a leitura de outra pessoa para confirmar.</p>}
+          </>}
+        </div>
+        <small>É a sua leitura do próprio texto, não uma correção nem a nota da prova. Um professor ou corretor pode avaliar diferente.</small>
+        {summary.answered > 0 && <button type="button" onClick={() => update(d => ({ ...d, assessment: undefined }))}>Limpar autoavaliação</button>}
+      </section> : <div className={styles.note}><h3>Perguntas para sua revisão</h3><ul className={styles.checks}>{draft.model.review.map(item => <li key={item}>{item}</li>)}</ul><small>{church ? 'Estas perguntas orientam sua reflexão; não são uma nota ou validação doutrinária.' : 'Estas perguntas orientam sua revisão; não são uma correção nem uma nota.'}</small></div>}
       <div className={styles.actions}>{t.spoken && <button className={styles.primary} disabled={!hasBody} onClick={() => setRehearsing(true)}><Mic size={18} /> Abrir modo de ensaio</button>}<button disabled={!hasBody} onClick={copy}><Copy size={17} /> Copiar texto</button>{t.spoken && <button disabled={!hasBody} onClick={() => setCard(true)}><ListChecks size={17} /> Cartão de tópicos</button>}<ExportActions title={draft.title} body={body} /></div>
 
     </>}
@@ -266,10 +284,10 @@ export default function WritingStudio() {
   </>;
 
   return <div className={styles.studio}>
-    <Head><title>Preparar minha mensagem | StructFlow</title><meta name="description" content="Encontre sua mensagem, organize suas ideias e prepare seu discurso, uma etapa de cada vez." /></Head>
-    <header className={styles.topbar}><Link href="/" aria-label="StructFlow — início"><Image src="/logoMain.png" alt="StructFlow" width={160} height={60} /></Link><Link href="/meus-discursos">Meus discursos</Link></header>
+    <Head><title>Preparar meu texto | StructFlow</title><meta name="description" content="Organize suas ideias e prepare seu discurso ou sua redação, uma etapa de cada vez." /></Head>
+    <header className={styles.topbar}><Link href="/" aria-label="StructFlow — início"><Image src="/logoMain.png" alt="StructFlow" width={160} height={60} /></Link><Link href="/meus-discursos">Meus textos</Link></header>
     {!ready ? <p className={styles.loading}>Preparando seu espaço…</p> : !editing || !draft ? <main className={styles.landing}>
-      <div className={styles.intro}><span className={styles.eyebrow}>UMA IDEIA. SUA VOZ. UMA MENSAGEM.</span><h1>Você tem algo<br />a compartilhar.</h1><p>Vamos encontrar as palavras juntos. Escolha um tema e já escreva a abertura. Depois, desenvolva suas ideias e veja seu discurso crescer, parágrafo por parágrafo.</p><div className={styles.actions}><button className={styles.primary} aria-expanded={choosing} onClick={() => { setChoosing(!choosing); setImporting(false); }}>Começar um texto <ArrowRight size={18} /></button>{draft && <button onClick={() => setEditing(true)}>Continuar meu rascunho</button>}</div><div className={styles.textActions}><button onClick={() => { setImporting(!importing); setChoosing(false); }}>Já tenho um rascunho</button><button onClick={() => { open(exampleDraft(), true); setEditing(true); }}>Explorar um exemplo</button></div><p className={styles.small}>Sem login. Salvo apenas neste navegador, inclusive em dispositivos compartilhados.</p></div>
+      <div className={styles.intro}><span className={styles.eyebrow}>UMA IDEIA. SUA VOZ. UM TEXTO.</span><h1>Você tem algo<br />a compartilhar.</h1><p>Vamos encontrar as palavras juntos. Escolha o tipo de texto e um tema e já escreva o começo. Depois, desenvolva suas ideias e veja o texto crescer, parágrafo por parágrafo.</p><div className={styles.actions}><button className={styles.primary} aria-expanded={choosing} onClick={() => { setChoosing(!choosing); setImporting(false); }}>Começar um texto <ArrowRight size={18} /></button>{draft && <button onClick={() => setEditing(true)}>Continuar meu rascunho</button>}</div><div className={styles.textActions}><button onClick={() => { setImporting(!importing); setChoosing(false); }}>Já tenho um rascunho</button><button onClick={() => { open(exampleDraft(), true); setEditing(true); }}>Explorar um exemplo</button></div><p className={styles.small}>Sem login. Salvo apenas neste navegador, inclusive em dispositivos compartilhados.</p></div>
       <div className={styles.journeyCard}><div className={styles.row}><BookOpen size={25} /><span className={styles.eyebrow}>DO TEMA AO ENSAIO</span></div><h2>Um passo de cada vez.</h2><p>Você traz suas ideias.<br />A estrutura ajuda a dar forma.</p><ol>{steps.map((step, i) => <li key={step}><span>{i + 1}</span>{step}{i === 3 && <Mic size={16} />}</li>)}</ol><small>Uma estrutura para adaptar, não uma fórmula para seguir.</small></div>
       {choosing && <section ref={chooser} tabIndex={-1} className={styles.importBox} aria-label="Escolher o tipo de texto"><h2>O que você vai preparar?</h2>
         {(['Igreja', 'Estudos'] as const).map(group => <div key={group}><span className={styles.eyebrow}>{group === 'Igreja' ? 'PARA FALAR NA IGREJA' : 'PARA ESTUDAR: REDAÇÕES'}</span><div className={styles.modelGrid}>{models.filter(model => modelText(model).group === group).map(model => <button key={model.id} onClick={() => start(model)}><strong>{model.name}</strong><span>{modelText(model).description}</span></button>)}</div></div>)}

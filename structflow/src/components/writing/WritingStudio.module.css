@@ -114,6 +114,17 @@
 .speechLibrary .empty { margin-top: 30px; }
 .topbar > a:first-child { flex-shrink: 0; }
 @media (max-width: 700px) { .studio .topbar { height: auto; min-height: 76px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; } .studio .topbar > a { font-size: 12px; } }
+.criterion { border: 0; padding: 0; margin: 22px 0 24px; min-width: 0; }
+.criterion legend { font-weight: 600; font-size: 15px; padding: 0; }
+.criterion p { font-size: 13px; line-height: 1.6; margin: 6px 0 10px; }
+.levels { display: grid; gap: 6px; }
+.levelsShort { display: flex; flex-wrap: wrap; gap: 8px; }
+.levels button, .levelsShort button { font-weight: 400; font-size: 13px; line-height: 1.5; }
+.levels button { justify-content: flex-start; align-items: flex-start; text-align: left; white-space: normal; gap: 12px; padding: 10px 12px; }
+.levels button strong { flex-shrink: 0; min-width: 30px; font-variant-numeric: tabular-nums; }
+.levels button[aria-pressed=true], .levelsShort button[aria-pressed=true] { background: var(--sf-primary); border-color: var(--sf-primary); color: white; }
+.assessmentResult { padding: 14px 16px; margin-bottom: 12px; background: var(--sf-soft); border-radius: 8px; font-size: 14px; line-height: 1.7; }
+.assessmentResult strong { font: 22px Georgia, serif; }
 .modelGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 12px 0 26px; }
 .modelGrid button { display: grid; gap: 6px; align-content: start; justify-items: start; text-align: left; height: 100%; padding: 16px; line-height: 1.5; white-space: normal; }
 .modelGrid button strong { font-size: 15px; }

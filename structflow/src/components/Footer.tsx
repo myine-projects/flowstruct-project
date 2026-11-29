@@ -19,7 +19,7 @@ return (
         <ul className="space-y-2">
           <li><Link href="/guide" className="text-gray-400 hover:text-white">Guia de Uso</Link></li>
           <li><Link href="/examples" className="text-gray-400 hover:text-white">Exemplos</Link></li>
-          <li><Link href="/meus-discursos" className="text-gray-400 hover:text-white">Meus discursos</Link></li>
+          <li><Link href="/meus-discursos" className="text-gray-400 hover:text-white">Meus textos</Link></li>
         </ul>
       </div>
       <div>

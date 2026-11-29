@@ -5,8 +5,8 @@ import { useState } from 'react';
 
 const links = [
   { href: '/guide', label: 'Guia', icon: FaBook },
-  { href: '/preparar', label: 'Preparar discurso', icon: FaEdit },
-  { href: '/meus-discursos', label: 'Meus discursos', icon: FaFolderOpen },
+  { href: '/preparar', label: 'Começar um texto', icon: FaEdit },
+  { href: '/meus-discursos', label: 'Meus textos', icon: FaFolderOpen },
 ];
 
 // Cabeçalho das páginas de conteúdo. Início, preparador e Meus discursos têm o próprio.

@@ -9,6 +9,7 @@ export type WritingModel = {
   sections: { id: string; title: string; prompt: string }[];
   review: string[];
   text?: Partial<ModelText>;
+  rubric?: Rubric;
 };
 
 // Textos da interface que mudam conforme o tipo de texto. O que um modelo não
@@ -40,7 +41,7 @@ const writtenText: ModelText = {
   next: ['Escrever a introdução', 'Escrever o desenvolvimento', 'Escrever a conclusão'],
   topicLabel: 'Qual é o tema da redação?', topicHint: 'Copie a frase-tema da proposta. Se estiver treinando, use o tema de uma prova anterior.', topics: [],
   titleLabel: 'Título (opcional)', titleHint: 'Só use título se a prova pedir ou permitir. Ele aparece no texto completo.',
-  writeTip: 'Escreva em linguagem formal, na terceira pessoa. O que você escreve aqui já é o parágrafo da redação.', guide: [],
+  writeTip: 'Escreva em linguagem formal. O costume é usar a terceira pessoa. O que você escreve aqui já é o parágrafo da redação.', guide: [],
 };
 export function modelText(model: WritingModel): ModelText {
   return { ...(model.text?.spoken === false ? writtenText : spokenText), ...model.text };
@@ -155,14 +156,66 @@ export const enemModel: WritingModel = {
   text: {
     spoken: false, description: 'Dissertação argumentativa em quatro parágrafos, com proposta de intervenção detalhada e revisão pelas cinco competências.',
     topicHint: 'Copie a frase-tema exata da proposta. Se estiver treinando, use o tema de uma prova anterior.',
+    // Regras conferidas em 28/11/2026 com a Cartilha do Participante 2026 e o Edital Inep nº 64/2026.
     guide: [
-      'A folha oficial tem 30 linhas; o que passar disso não é corrigido. Em letra média, isso equivale a cerca de 300 a 400 palavras.',
-      'Texto com até 7 linhas recebe nota zero, assim como fuga total ao tema ou texto que não seja dissertativo-argumentativo.',
-      'Trechos copiados dos textos motivadores não contam como linhas escritas: se sobrarem 7 linhas ou menos de autoria própria, a nota é zero.',
-      'Para pontuar bem na Competência 2, traga repertório próprio, além do que está nos textos motivadores.',
+      'A redação tem até 30 linhas e só é corrigido o que estiver na Folha de Redação. O ENEM conta linhas, não palavras.',
+      'Texto com até 7 linhas recebe nota zero: é preciso escrever pelo menos 8.',
+      'Linhas com trechos copiados da prova, mesmo em parte, não contam. Se sobrarem 7 linhas ou menos de sua autoria, a nota é zero.',
+      'Também zeram a redação: fuga total ao tema, texto que não seja dissertativo-argumentativo, parte propositalmente desconectada do tema, nome ou assinatura fora do lugar, desenhos e ofensas.',
+      'Tangenciar o tema não zera, mas limita a 40 pontos as Competências 2, 3 e 5.',
+      'Para o nível máximo da Competência 2, o repertório deve ir além dos textos da prova e sustentar o argumento. Referências decoradas e genéricas ("repertório de bolso") podem não contar.',
+      'Constatar o problema ("faltam investimentos") ou escrever no condicional ("se fosse feito…") não vale como proposta de intervenção.',
       'Desrespeitar os direitos humanos na proposta zera a Competência 5 (200 pontos), não a redação inteira.',
-      'O título é opcional: não vale pontos e ocupa uma linha.',
+      'O título é opcional: não é avaliado e conta como linha escrita.',
+      'A terceira pessoa é um costume, não uma regra da prova; o exigido é a escrita formal.',
       'As regras podem mudar: confira a Cartilha do Participante do ano da sua prova.',
+    ],
+  },
+  // Níveis da matriz de referência, como publicados em "A Redação do Enem 2026 – Cartilha do(a) Participante" (Inep).
+  rubric: {
+    scored: true,
+    note: 'Os níveis são os da Cartilha do Participante 2026 (Inep). Na prova, dois corretores avaliam cada competência e a nota final é a média dos dois.',
+    criteria: [
+      { id: 'c1', name: 'Competência 1 · Escrita formal', question: 'Demonstrar domínio da modalidade escrita formal da língua portuguesa. Confira ortografia, acentuação, pontuação, concordância e se há gírias ou marcas de fala.', levels: [
+        { points: 0, label: 'Demonstra desconhecimento da modalidade escrita formal da língua portuguesa.' },
+        { points: 40, label: 'Domínio precário, de forma sistemática, com desvios diversificados e frequentes de gramática, de escolha de registro e de convenções da escrita.' },
+        { points: 80, label: 'Domínio insuficiente, com muitos desvios gramaticais, de escolha de registro e de convenções da escrita.' },
+        { points: 120, label: 'Domínio mediano, com alguns desvios gramaticais e de convenções da escrita.' },
+        { points: 160, label: 'Bom domínio, com poucos desvios gramaticais e de convenções da escrita.' },
+        { points: 200, label: 'Excelente domínio. Desvios só como exceção e sem reincidência.' },
+      ] },
+      { id: 'c2', name: 'Competência 2 · Tema e tipo de texto', question: 'Compreender a proposta e aplicar conceitos de várias áreas do conhecimento para desenvolver o tema, dentro dos limites do texto dissertativo-argumentativo.', levels: [
+        { points: 0, label: 'Fuga ao tema ou texto que não atende à estrutura dissertativo-argumentativa. Nesses casos a redação inteira recebe zero.' },
+        { points: 40, label: 'Apresenta o assunto, tangenciando o tema, ou demonstra domínio precário do texto dissertativo-argumentativo, com traços constantes de outros tipos de texto.' },
+        { points: 80, label: 'Desenvolve o tema copiando trechos dos textos motivadores, ou não atende à estrutura com proposição, argumentação e conclusão.' },
+        { points: 120, label: 'Desenvolve o tema com argumentação previsível e domínio mediano do texto dissertativo-argumentativo, com proposição, argumentação e conclusão.' },
+        { points: 160, label: 'Desenvolve o tema com argumentação consistente e bom domínio do texto dissertativo-argumentativo, com proposição, argumentação e conclusão.' },
+        { points: 200, label: 'Desenvolve o tema com argumentação consistente, a partir de um repertório sociocultural produtivo, e excelente domínio do texto dissertativo-argumentativo.' },
+      ] },
+      { id: 'c3', name: 'Competência 3 · Argumentação', question: 'Selecionar, relacionar, organizar e interpretar informações, fatos, opiniões e argumentos em defesa de um ponto de vista.', levels: [
+        { points: 0, label: 'Informações, fatos e opiniões não relacionados ao tema e sem defesa de um ponto de vista.' },
+        { points: 40, label: 'Informações, fatos e opiniões pouco relacionados ao tema ou incoerentes, sem defesa de um ponto de vista.' },
+        { points: 80, label: 'Relacionados ao tema, mas desorganizados ou contraditórios e limitados aos argumentos dos textos motivadores.' },
+        { points: 120, label: 'Relacionados ao tema, limitados aos argumentos dos textos motivadores e pouco organizados.' },
+        { points: 160, label: 'Relacionados ao tema, de forma organizada, com indícios de autoria, em defesa de um ponto de vista.' },
+        { points: 200, label: 'Relacionados ao tema, de forma consistente e organizada, configurando autoria, em defesa de um ponto de vista.' },
+      ] },
+      { id: 'c4', name: 'Competência 4 · Coesão', question: 'Demonstrar conhecimento dos mecanismos linguísticos necessários para construir a argumentação: conectivos, pronomes e outros recursos que ligam frases e parágrafos.', levels: [
+        { points: 0, label: 'Não articula as informações.' },
+        { points: 40, label: 'Articula as partes do texto de forma precária.' },
+        { points: 80, label: 'Articula as partes de forma insuficiente, com muitas inadequações e repertório limitado de recursos coesivos.' },
+        { points: 120, label: 'Articula as partes de forma mediana, com inadequações e repertório pouco diversificado de recursos coesivos.' },
+        { points: 160, label: 'Articula as partes com poucas inadequações e repertório diversificado de recursos coesivos.' },
+        { points: 200, label: 'Articula bem as partes do texto e apresenta repertório diversificado de recursos coesivos.' },
+      ] },
+      { id: 'c5', name: 'Competência 5 · Proposta de intervenção', question: 'Elaborar proposta de intervenção para o problema abordado, respeitando os direitos humanos. Confira ação, agente, meio ou modo, efeito ou finalidade e detalhamento.', levels: [
+        { points: 0, label: 'Não apresenta proposta, ou a proposta não tem relação com o tema ou o assunto. Também é zero se desrespeitar os direitos humanos.' },
+        { points: 40, label: 'Proposta vaga, precária ou relacionada apenas ao assunto.' },
+        { points: 80, label: 'Proposta elaborada de forma insuficiente, relacionada ao tema, ou não articulada com a discussão do texto.' },
+        { points: 120, label: 'Proposta elaborada de forma mediana, relacionada ao tema e articulada à discussão do texto.' },
+        { points: 160, label: 'Proposta bem elaborada, relacionada ao tema e articulada à discussão do texto.' },
+        { points: 200, label: 'Proposta muito bem elaborada, detalhada, relacionada ao tema e articulada à discussão do texto.' },
+      ] },
     ],
   },
 };
@@ -191,12 +244,12 @@ export const contestModel: WritingModel = {
     topicLabel: 'Qual é o tema e quais são os tópicos da banca?', topicHint: 'Cole a frase-tema e os tópicos obrigatórios do enunciado, se houver.',
     writeTip: 'Escreva em linguagem formal, impessoal e objetiva. Vá direto ao ponto: bancas de concurso valorizam clareza e densidade de informação.',
     guide: [
-      'Verifique no edital o mínimo e o máximo de linhas (geralmente mínimo de 15 ou 20 e máximo de 30).',
+      'Verifique no edital o limite de linhas. É comum o máximo de 30; algumas bancas também exigem um mínimo (20, por exemplo) e o que passar do máximo pode ser desconsiderado.',
       'Se o comando trouxer tópicos numerados (por exemplo, "1. Cite… 2. Explique…"), responda a todos, na ordem: isso ajuda o examinador a encontrar cada resposta.',
       'Só coloque título se o edital ou a folha de resposta exigir.',
-      'Em muitas bancas, cada erro de português desconta pontos da nota, em proporção ao número de linhas escritas.',
+      'A correção gramatical muda de banca para banca. O Cebraspe desconta cada erro em proporção às linhas escritas (escrever pouco aumenta o peso de cada erro); a FGV desconta um valor fixo por erro; FCC e Vunesp avaliam por critérios gerais. Veja o edital.',
       'Algumas provas pedem parecer ou estudo de caso em vez de dissertação. Siga o gênero que o enunciado pedir.',
-      'Fugir do tema ou identificar-se na folha costuma zerar a prova.',
+      'Qualquer marca que identifique você na folha anula a prova. Fugir do tema ou do gênero pedido dá nota zero.',
     ],
   },
 };
@@ -221,12 +274,15 @@ export const vestibularModel: WritingModel = {
   text: {
     spoken: false, description: 'Dissertação argumentativa de reflexão crítica para Fuvest, Vunesp, UERJ e outras, sem proposta de intervenção obrigatória.',
     topicLabel: 'Qual é a pergunta ou frase-tema da prova?', topicHint: 'Copie o recorte temático proposto pela banca.',
-    writeTip: 'Escreva em linguagem formal, na terceira pessoa. Evite fórmulas prontas e priorize a análise crítica do tema.',
+    writeTip: 'Escreva em linguagem formal e impessoal. Evite fórmulas prontas e priorize a análise crítica do tema.',
     guide: [
-      'Título: algumas bancas exigem (a UERJ costuma exigir) e outras deixam opcional. Confira a folha de redação e o manual do candidato.',
-      'Use a coletânea de textos para entender o recorte da banca, mas não copie trechos nem se limite aos exemplos dados por ela.',
+      'Título: siga o enunciado da prova. A UERJ pediu título no último exame; na Unesp ele é opcional e não é avaliado; as instruções da Fuvest não tratam do assunto.',
+      'Fuvest e Unicamp oferecem mais de uma proposta, e uma delas pode não ser dissertação (carta ou narrativa, por exemplo). Confira o gênero pedido e marque na folha a proposta escolhida.',
+      'Na Unesp, a primeira pessoa do singular e a segunda pessoa podem ser penalizadas, e não é preciso proposta de intervenção.',
+      'Use a coletânea de textos para entender o recorte da banca, mas não copie trechos: cópia da coletânea pode zerar a redação. Também não se limite aos exemplos dados por ela.',
       'Evite receitas prontas: conectivos artificiais e propostas de intervenção decoradas pesam contra quando o tema pede reflexão ampla.',
-      'Respeite os limites mínimo e máximo de linhas indicados pela banca.',
+      'Respeite os limites de linhas da prova: a UERJ pede de 20 a 30; na Unesp, até 7 linhas dá zero e textos curtos perdem pontos.',
+      'Regras conferidas em 28/11/2026 nos manuais de 2027 da Fuvest e da Unesp e na prova de 2026 da UERJ. Confira o manual do ano da sua prova.',
     ],
   },
 };
@@ -291,9 +347,10 @@ export const opinionModel: WritingModel = {
     titleLabel: 'Título do artigo', titleHint: 'Crie um título curto e atrativo, que antecipe o tema ou o seu posicionamento.',
     writeTip: 'Você pode escrever em primeira pessoa (singular ou plural) ou em terceira, com linguagem formal, envolvente e persuasiva, adequada ao leitor do veículo.',
     guide: [
-      'Título: o artigo de opinião pede um título bem elaborado, diferente do ENEM, em que ele é opcional.',
+      'Título: é uma convenção do gênero. Dê um título ao artigo, a menos que a proposta diga o contrário.',
       'Interlocução: lembre-se de quem vai ler (jovens, leitores de jornal, comunidade acadêmica) para ajustar o vocabulário.',
-      'Assinatura: só assine o texto ou use pseudônimo se a proposta pedir; caso contrário, não identifique a folha.',
+      'Assinatura: nunca assine com o seu nome, porque identificação pessoal anula a prova. Se o gênero pedir assinatura, use exatamente a forma indicada na proposta.',
+      'Em provas de gêneros, como a da Unicamp, cumprir as tarefas da proposta e respeitar o gênero pesa tanto quanto a correção da língua.',
     ],
   },
 };
@@ -316,8 +373,37 @@ export type Draft = {
   references: (Reference & { comment: string })[];
   sections: { id: string; title: string; prompt: string; text: string; suggestedSeconds?: number; cue?: string }[];
   structureMinutes?: number;
+  assessment?: Record<string, number>; // autoavaliação: critério → nível escolhido
   imported: string | null; step: number; updatedAt: string;
 };
+
+// Autoavaliação das redações. O autor escolhe um nível por critério; nada é
+// corrigido automaticamente e o resultado não é uma nota oficial.
+export type Rubric = { scored: boolean; note: string; criteria: { id: string; name: string; question: string; levels: { points: number; label: string }[] }[] };
+const plainLevels = [{ points: 0, label: 'Ainda não' }, { points: 1, label: 'Em parte' }, { points: 2, label: 'Sim' }];
+export function modelRubric(model: WritingModel): Rubric | null {
+  if (model.rubric) return model.rubric;
+  if (modelText(model).spoken) return null;
+  // Sem escala oficial única: cada pergunta de revisão vira um critério simples.
+  return { scored: false, note: 'Cada banca tem seus próprios critérios e pesos. Use esta conferência para decidir o que revisar, não como nota.', criteria: model.review.map((item, index) => {
+    const [name, ...rest] = item.split(' — ');
+    return { id: `c${index + 1}`, name: rest.length ? name : `Critério ${index + 1}`, question: rest.length ? rest.join(' — ') : item, levels: plainLevels };
+  }) };
+}
+export function assessmentSummary(draft: Draft) {
+  const rubric = modelRubric(draft.model);
+  if (!rubric) return null;
+  const chosen = rubric.criteria.map(criterion => criterion.levels[draft.assessment?.[criterion.id] ?? -1]);
+  const answered = chosen.filter(Boolean).length;
+  return {
+    scored: rubric.scored, answered, total: rubric.criteria.length,
+    points: chosen.reduce((sum, level) => sum + (level?.points ?? 0), 0),
+    max: rubric.criteria.reduce((sum, criterion) => sum + Math.max(...criterion.levels.map(level => level.points)), 0),
+    // Critérios abaixo do nível mais alto, do mais fraco para o mais forte: por onde começar a revisão.
+    toImprove: rubric.criteria.map((criterion, index) => ({ name: criterion.name, level: chosen[index], top: criterion.levels[criterion.levels.length - 1].points }))
+      .filter(item => item.level && item.level.points < item.top).sort((a, b) => a.level!.points / a.top - b.level!.points / b.top).map(item => item.name),
+  };
+}
 
 export function newId() { return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`; }
 export function transitionHelp(draft: Draft, sectionId: string) {
@@ -417,6 +503,7 @@ export function readDraft(raw: string): Draft {
   // Orientações confiáveis vêm da configuração, nunca do armazenamento externo.
   if (d.flowVersion !== undefined && d.flowVersion !== 2) throw new Error('Versão de percurso desconhecida');
   if (d.flowVersion === 2 && d.step > 3) throw new Error('Etapa inválida');
+  if (d.assessment !== undefined && (!d.assessment || typeof d.assessment !== 'object' || Array.isArray(d.assessment) || !Object.values(d.assessment).every(level => Number.isInteger(level) && level >= 0 && level <= 20))) throw new Error('Autoavaliação inválida');
   if (d.structureMinutes !== undefined && (!Number.isInteger(d.structureMinutes) || d.structureMinutes < 1 || d.structureMinutes > 120)) throw new Error('Duração inválida');
   if (d.sections.some(s => s.suggestedSeconds !== undefined && (!Number.isInteger(s.suggestedSeconds) || s.suggestedSeconds < 0 || s.suggestedSeconds > 7200))) throw new Error('Tempo de parte inválido');
   if (d.sections.some(s => s.cue !== undefined && typeof s.cue !== 'string')) throw new Error('Tópico inválido');

@@ -246,6 +246,36 @@ test('cada tipo de texto cria, salva e recupera suas próprias partes e textos d
   assert.equal(readDraft(JSON.stringify(tampered)).model.review.length, 5);
   assert.throws(() => readDraft(JSON.stringify({ ...createDraft(), model: { id: 'inexistente', version: 1 } })));
 });
+test('autoavaliação existe só nas redações, soma os níveis escolhidos e sobrevive ao salvamento', () => {
+  const m = moduleExports;
+  for (const model of m.models) assert.equal(m.modelRubric(model) === null, m.modelText(model).spoken, model.id);
+  assert.equal(m.assessmentSummary(createDraft()), null);
+  // Sem escala oficial: cada pergunta de revisão vira um critério de três níveis.
+  const plain = m.modelRubric(m.contestModel);
+  assert.equal(plain.scored, false);
+  assert.equal(plain.criteria.length, m.contestModel.review.length);
+  assert.equal(plain.criteria[0].name, 'Atendimento ao tema e aos tópicos');
+  assert.ok(plain.criteria[0].question.startsWith('Respondi a todos'));
+  // ENEM: cinco competências de 0 a 200, em passos de 40.
+  const enem = m.modelRubric(m.enemModel);
+  assert.equal(enem.scored, true);
+  assert.equal(enem.criteria.length, 5);
+  for (const criterion of enem.criteria) assert.equal(criterion.levels.map(level => level.points).join(','), '0,40,80,120,160,200');
+  const draft = createDraft(m.enemModel);
+  assert.equal(m.assessmentSummary(draft).answered, 0);
+  draft.assessment = { [enem.criteria[0].id]: 5, [enem.criteria[1].id]: 3, [enem.criteria[4].id]: 1 };
+  const summary = m.assessmentSummary(readDraft(JSON.stringify(draft)));
+  assert.equal(summary.points, 200 + 120 + 40);
+  assert.equal(summary.max, 1000);
+  assert.equal(summary.answered, 3);
+  // O mais fraco aparece primeiro; critério no nível máximo não entra na lista.
+  assert.equal(summary.toImprove.join('|'), [enem.criteria[4].name, enem.criteria[1].name].join('|'));
+  // Níveis desconhecidos ou critérios de outro modelo não entram na soma.
+  draft.assessment = { [enem.criteria[0].id]: 9, outro: 2 };
+  assert.equal(m.assessmentSummary(draft).points, 0);
+  assert.throws(() => readDraft(JSON.stringify({ ...draft, assessment: { x: 'alto' } })));
+  assert.throws(() => readDraft(JSON.stringify({ ...draft, assessment: [1] })));
+});
 test('resultado do ensaio compara com o tempo disponível e não exige que ele exista', () => {
   const f = moduleExports.rehearsalFeedback;
   assert.equal(f(190, ''), 'Tempo de ensaio: 3 min 10 s.');

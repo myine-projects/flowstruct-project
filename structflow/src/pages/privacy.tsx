@@ -8,10 +8,10 @@ export default function PrivacyPage() {
         <div className="mx-auto w-full max-w-3xl rounded bg-white p-8 shadow">
           <h1 className="mb-4 text-3xl font-bold text-gray-800">Política de Privacidade</h1>
           <p className="mb-3 text-gray-700">
-            O StructFlow não exige cadastro. Os discursos que você escreve ficam guardados apenas no navegador deste dispositivo e não são enviados aos nossos servidores.
+            O StructFlow não exige cadastro. Os textos que você escreve ficam guardados apenas no navegador deste dispositivo e não são enviados aos nossos servidores.
           </p>
           <p className="mb-3 text-gray-700">
-            Quem usar o mesmo navegador neste dispositivo pode ver esses textos. Para removê-los, exclua os discursos em Meus discursos ou limpe os dados do site no navegador. Para guardar uma cópia, baixe o PDF ou a cópia de segurança.
+            Quem usar o mesmo navegador neste dispositivo pode ver esses textos. Para removê-los, exclua os textos em Meus textos ou limpe os dados do site no navegador. Para guardar uma cópia, baixe o PDF ou a cópia de segurança.
           </p>
           <p className="text-gray-700">
             Se você enviar uma mensagem pelo formulário de contato, usamos o nome, o e-mail e o texto informados somente para responder.
