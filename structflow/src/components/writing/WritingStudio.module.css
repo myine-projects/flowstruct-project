@@ -29,8 +29,8 @@
 .journeyCard h2 { font: 32px Georgia, serif; margin: 24px 0 12px; letter-spacing: -.7px; }
 .journeyCard p { font-size: 14px; line-height: 1.7; color: var(--sf-muted); }
 .journeyCard ol { margin: 24px 0; }
-.journeyCard li { display: flex; gap: 14px; align-items: center; padding: 9px 0; font-size: 14px; }
-.journeyCard li span { width: 27px; height: 27px; border: 1px solid var(--sf-line); border-radius: 50%; display: grid; place-items: center; font-size: 11px; }
+.journeyCard li { display: flex; gap: 14px; align-items: flex-start; padding: 9px 0; font-size: 14px; line-height: 1.45; }
+.journeyCard li span { width: 27px; height: 27px; flex-shrink: 0; border: 1px solid var(--sf-line); border-radius: 50%; display: grid; place-items: center; font-size: 11px; }
 .importBox { grid-column: 1 / -1; background: white; border: 1px solid var(--line); padding: 28px; border-radius: 12px; }
 .importBox h2 { margin-bottom: 22px; }
 .storageStatus { grid-column: 1 / -1; color: var(--sf-muted); font-size: 12px; }
