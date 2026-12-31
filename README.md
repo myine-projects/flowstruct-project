@@ -152,3 +152,7 @@ On Vercel, import this repository and set **Root Directory** to `structflow`. Th
 - Studio texts stay in the writer's browser and are not uploaded by the writing flow.
 - Clearing site data, using another browser, or switching devices does not carry drafts over. Export a PDF or a JSON backup to keep a copy.
 - The privacy page states that contact-form name, email, and message are used only to reply.
+
+## License
+
+This project is released under the MIT License. See [LICENSE](LICENSE).
